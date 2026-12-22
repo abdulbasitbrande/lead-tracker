@@ -146,8 +146,9 @@ re-import the last leads from the CRM with its Export and Lead Tracker's Import.
 - `LeadTrackerStandaloneTest` adds 6: the tables and roles the migrations create, `lead-tracker:install`, the home
   and sign-in redirects, the account page, password reset by email, and adding a removed person again.
 
-The CRM's own test suite was not run as part of this work: its code is unchanged (the diff outside `lead-tracker/`
-is empty), and running it needs the CRM's environment.
+The CRM itself was checked after the extraction: its code is unchanged (the diff outside `lead-tracker/` is empty)
+and its own lead tests still pass there (`php vendor/bin/phpunit --filter "LeadDashboard|LeadManagementLogin"`:
+86 tests, 1152 assertions, SQLite in memory). The rest of the CRM's test suite was not run.
 
 ## Checked by hand
 
