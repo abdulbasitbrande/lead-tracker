@@ -89,6 +89,31 @@ return [
             ]) : [],
         ],
 
+        // The CRM's database, read once by "php artisan lead-tracker:import-crm" to bring its lead dashboards over
+        // (docs/EXTRACTION.md). Never written to, and not used for anything else.
+        'crm' => [
+            'driver' => env('CRM_DB_CONNECTION', 'mysql'),
+            'url' => env('CRM_DB_URL'),
+            'host' => env('CRM_DB_HOST', '127.0.0.1'),
+            'port' => env('CRM_DB_PORT', '3306'),
+            'database' => env('CRM_DB_DATABASE', ''),
+            'username' => env('CRM_DB_USERNAME', ''),
+            'password' => env('CRM_DB_PASSWORD', ''),
+            'unix_socket' => env('CRM_DB_SOCKET', ''),
+            'charset' => env('CRM_DB_CHARSET', 'utf8mb4'),
+            'collation' => env('CRM_DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            // The same zone as this app's own connection, so times arrive exactly as the CRM showed them
+            'timezone' => env('DB_TIMEZONE', '+04:00'),
+            'foreign_key_constraints' => true,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),
