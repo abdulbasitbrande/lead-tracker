@@ -171,7 +171,7 @@ arrived identical row for row, and passwords, sign-in links and connection keys 
 run against the live CRM database or on MySQL: do the dry run first, and compare the counts it prints.
 ## Tests
 
-`php artisan test`: 139 tests pass (SQLite in memory).
+`php artisan test`: 140 tests pass (SQLite in memory).
 
 - The CRM's eight lead test files run here: 86 tests. 74 passed on the first run without any change. One more passed once the
   time zone default was set to the CRM's (`Asia/Dubai`). The other 11 were edited because they checked CRM pages
@@ -183,7 +183,7 @@ run against the live CRM database or on MySQL: do the dry run first, and compare
 - `LeadTrackerSecurityTest` (16): idle sign-out (the CRM's tests), the sign-in log and its page, HTTPS-only cookies,
   the MySQL time zone, the CRM's mail settings, Head of Client Service.
 - `LeadTrackerCrmImportTest` (5): `lead-tracker:import-crm` against a CRM-shaped database.
-- `LeadDashboardMoreActionsTest` (13): buttons and filters no other test pressed (found by the parity audit).
+- `LeadDashboardMoreActionsTest` (14): buttons and filters no other test pressed (found by the parity audit).
 - `LeadTrackerProfileAndBrandingTest` (9): photo, delete account, the Branding page, the picture route, file routes off.
 - One test was added to `LeadDashboardTest` for the dashboards list search, which the suite had not covered.
 The CRM itself was checked after the extraction: its code is unchanged (the diff outside `lead-tracker/` is empty)
@@ -235,7 +235,7 @@ done:
 | Session cookie not HTTPS-only by default | On by itself when `APP_URL` is `https://` |
 | The CRM's mail `.env` did not work as it was (`MAIL_ENCRYPTION`, `sendgrid`) | Both accepted |
 | "Head of Client Service" was not an admin here | It is, as in the CRM |
-| `PageTokenTest` not copied; several actions untested | Copied; 13 tests added |
+| `PageTokenTest` not copied; several actions untested | Copied; 14 tests added |
 | No way to move existing data | `lead-tracker:import-crm` |
 | No privacy policy link under the password forms | A link you set (Branding page or `BRAND_PRIVACY_URL`). The CRM's own privacy page was written for the CRM and was not copied |
 | No profile photo, delete account or branding screen | Added (Account page, Branding page) |

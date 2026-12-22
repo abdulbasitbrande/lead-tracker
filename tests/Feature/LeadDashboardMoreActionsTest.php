@@ -333,6 +333,33 @@ class LeadDashboardMoreActionsTest extends TestCase
         $account()->set('email', 'not-an-email')->call('saveProfile')->assertHasErrors('email');
     }
 
+    public function test_a_client_changes_their_own_password(): void
+    {
+        $this->asClient();
+        $account = fn () => Volt::test('lead-portal.account', ['slug' => $this->dashboard->slug]);
+
+        // The current password must be right, the new one long enough and typed twice the same
+        $account()->set('currentPassword', 'not-my-password')->set('newPassword', 'N3w-secret-pass')->set('newPassword_confirmation', 'N3w-secret-pass')
+            ->call('changePassword')->assertHasErrors('currentPassword');
+        $account()->set('currentPassword', 'secret-pass-1')->set('newPassword', 'N3w-secret-pass')->set('newPassword_confirmation', 'something-else')
+            ->call('changePassword')->assertHasErrors('newPassword');
+        $account()->set('currentPassword', 'secret-pass-1')->set('newPassword', 'short')->set('newPassword_confirmation', 'short')
+            ->call('changePassword')->assertHasErrors('newPassword');
+        $account()->call('changePassword')->assertHasErrors(['currentPassword', 'newPassword']);
+        $this->assertTrue(Hash::check('secret-pass-1', $this->owner->fresh()->password), 'unchanged so far');
+
+        $account()->set('currentPassword', 'secret-pass-1')->set('newPassword', 'N3w-secret-pass')->set('newPassword_confirmation', 'N3w-secret-pass')
+            ->call('changePassword')->assertHasNoErrors()->assertSet('currentPassword', '')->assertSet('newPassword', '');
+        $this->assertTrue(Hash::check('N3w-secret-pass', $this->owner->fresh()->password));
+
+        // The new password signs in at the dashboard's own page; the old one no longer does
+        auth('lead_dashboard')->logout();
+        $this->app['auth']->forgetGuards();
+        $signIn = route('lead-portal.login.post', $this->dashboard->slug);
+        $this->post($signIn, ['username' => 'alnoor', 'password' => 'secret-pass-1'])->assertSessionHasErrors();
+        $this->post($signIn, ['username' => 'alnoor', 'password' => 'N3w-secret-pass'])->assertRedirect(route('lead-portal.home', $this->dashboard->slug));
+    }
+
     public function test_the_bell_opens_an_alert_and_marks_all_read(): void
     {
         $lead = $this->lead(['name' => 'Omar']);
