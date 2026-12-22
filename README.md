@@ -1,59 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# USEO Lead Tracker
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Lead-tracking dashboards an agency creates for its clients, fed by the clients' landing pages. It replaces the
+"Leads Tracking Sheet" Excel template: every form enquiry lands on a sheet the client's sales team works, with
+attribution, follow-ups, tasks, reports, import and export.
 
-## About Laravel
+This is a standalone Laravel application. It was extracted from the Lead Dashboards module of the agency CRM and
+no longer needs the CRM: it has its own code, database, sign-in, configuration and deployment.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Who | Where | What |
+| --- | --- | --- |
+| The agency's team | `/lead-dashboards` | Create client dashboards, connect landing pages, manage client logins, open a client's dashboard, import, export, see the team's activity |
+| A client | `/lead-dashboard/{slug}` | Their own dashboard: overview, leads sheet, reports, tasks, activity, their team |
+| Landing pages | `/lead-intake/{token}` | Where forms post leads (public; one script line or a plain form) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2 or newer with these extensions: `ctype`, `curl`, `dom`, `fileinfo`, `mbstring`, `openssl`, `pdo`, `tokenizer`, `xml`, `zip`, and `pdo_mysql` (or `pdo_sqlite`)
+- Composer 2
+- Node.js 20.19+ or 22.12+ (only to build the CSS and JavaScript)
+- MySQL 8 / MariaDB 10.6+ in production. SQLite works for a local try-out and is what the tests use
 
-## Learning Laravel
+No Redis, queue worker or scheduled task is needed.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Quick start (local)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+cd lead-tracker
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite        # .env.example uses SQLite; for MySQL see docs/INSTALL.md
+php artisan migrate
+php artisan lead-tracker:install      # asks for the agency name and the first admin's name, email and password
+npm install
+npm run build
+php artisan serve
+```
 
-## Laravel Sponsors
+Open <http://localhost:8000> and sign in with the admin you just created.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Tests
 
-### Premium Partners
+```bash
+php artisan test
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+92 tests, on SQLite in memory. They need no `.env`, no database server and no built assets.
 
-## Contributing
+## Documentation
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| File | What |
+| --- | --- |
+| [docs/INSTALL.md](docs/INSTALL.md) | Installing step by step, every `.env` setting, database setup, dependencies |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Building and deploying to a server or shared hosting, updating, backups |
+| [docs/lead-dashboards.md](docs/lead-dashboards.md) | How the product works, for the team and for clients; where each part of the code is |
+| [docs/EXTRACTION.md](docs/EXTRACTION.md) | What was taken from the CRM, what changed, what was left behind, moving the CRM's leads over, known limits |
 
-## Code of Conduct
+## Stack
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Laravel 12, Livewire 3 with Volt single-file pages, Tailwind CSS 3, Vite 7, spatie/laravel-permission 6 for the
+team's roles. Excel and Word files are read and written by the app's own code (`app/Services/LeadDashboard`).
