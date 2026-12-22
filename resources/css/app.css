@@ -1,0 +1,331 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] {
+	display: none !important;
+}
+
+* {
+
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: 'Inter', sans-serif;
+}
+
+@layer base {
+
+	/* Override Tailwind Forms - Force Solid White Backgrounds Globally (Ignore Dark Mode) */
+	[type='text'],
+	[type='email'],
+	[type='url'],
+	[type='password'],
+	[type='number'],
+	[type='date'],
+	[type='search'],
+	textarea,
+	select {
+		@apply bg-white border border-[var(--glass-border)] text-gray-900 rounded-xl py-2 px-4 focus:border-blue-500 focus:ring-0 appearance-none shadow-sm transition-colors !important;
+	}
+
+	/* Style fixes for date picker icon */
+	[type='date']::-webkit-calendar-picker-indicator {
+		filter: none !important;
+	}
+}
+
+body.login-body {
+	min-height: 100vh;
+	background: #F7F8FA;
+	margin: 0;
+	padding: 0;
+}
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+	width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+	background-color: #f1f1f1;
+	border-radius: 20px;
+}
+
+.custom-scrollbar:hover::-webkit-scrollbar-thumb {
+	background-color: #d1d5db;
+}
+
+/* MODERNIZE BRAND THEME */
+.marketing-theme {
+	/* Base background for the entire app - F7F8FA */
+	--app-bg: #F7F8FA;
+	/* Main Card - Crisp Solid White */
+	--glass-bg: #FFFFFF;
+	/* Elevated Card */
+	--glass-elevated: #FFFFFF;
+	/* Sidebars/Headers - Solid White */
+	--glass-panel: #FFFFFF;
+	/* Prominent Border for white themes */
+	--glass-border: #E8EAED; 
+	/* High-Precision Shadows - Softened for pure white backgrounds */
+	--glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	--glass-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+	/* Modernize Accent Colors */
+	--accent-color: #4F46E5;
+	--accent-hover: #4338CA;
+	--accent-pressed: #3730A3;
+	--accent-light: #EEF2FF;
+
+	/* Modernize Text Palette */
+	--text-primary: #1A1D23;
+	--text-secondary: #6B7280; 
+	--text-muted: #9CA3AF; 
+}
+
+.dark .marketing-theme {
+	--app-bg: #1A1C23;
+	--glass-bg: #21252B;
+	--glass-elevated: #2A3038;
+	--glass-panel: #21252B;
+	--glass-border: #333942;
+	--glass-shadow: 0 1px 3px rgba(0,0,0,0.3);
+
+	--accent-color: #4F46E5;
+	--accent-hover: #4338CA;
+	--accent-light: rgba(79, 70, 229, 0.15);
+
+	--text-primary: #EAEFF4;
+	--text-secondary: #A0AAB4;
+	--text-muted: #CBD5E0;
+}
+
+.marketing-layout {
+	background-color: var(--app-bg);
+	color: var(--text-primary);
+}
+
+.glass-card {
+	background: var(--glass-bg);
+	border: 1px solid var(--glass-border);
+	box-shadow: var(--glass-shadow);
+	border-radius: 0.75rem; /* Modernize uses slightly tighter corners (12px) */
+	position: relative;
+	overflow: hidden;
+	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+	box-shadow: var(--glass-shadow-hover);
+	transform: translateY(-4px);
+}
+
+.glass-panel {
+	background: var(--glass-panel);
+	border-color: var(--glass-border);
+}
+
+/* Sidebar Specific Overrides */
+.sidebar-link-active {
+	background-color: var(--accent-color) !important;
+	color: #FFFFFF !important;
+	box-shadow: 0 4px 12px 0 rgba(93, 135, 255, 0.3);
+}
+
+.sidebar-link-active svg {
+	color: #FFFFFF !important;
+}
+
+
+/* --- Premium Tooltip Engine --- */
+.has-tooltip {
+	position: relative;
+	cursor: pointer;
+}
+
+.has-tooltip::after {
+	content: attr(data-tooltip);
+	position: absolute;
+	bottom: 125%;
+	left: 50%;
+	transform: translateX(-50%) translateY(5px) scale(0.95);
+	background: rgba(15, 17, 21, 0.92);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	color: #fff;
+	padding: 6px 12px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	white-space: nowrap;
+	opacity: 0;
+	visibility: hidden;
+	transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+	z-index: 100;
+	box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	pointer-events: none;
+	letter-spacing: 0.02em;
+}
+
+.has-tooltip:hover::after {
+	opacity: 1;
+	visibility: visible;
+	transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* Tooltip Arrow */
+.has-tooltip::before {
+	content: '';
+	position: absolute;
+	bottom: 110%;
+	left: 50%;
+	transform: translateX(-50%) translateY(5px);
+	border: 6px solid transparent;
+	border-top-color: rgba(15, 17, 21, 0.92);
+	opacity: 0;
+	visibility: hidden;
+	transition: all 0.2s ease-out;
+	z-index: 100;
+	pointer-events: none;
+}
+
+.has-tooltip:hover::before {
+	opacity: 1;
+	visibility: visible;
+	transform: translateX(-50%) translateY(0);
+}
+
+/* Left Aligned Tooltip variation for dropdowns/menus */
+.has-tooltip-left::after {
+	left: auto !important;
+	right: 110% !important;
+	bottom: 50% !important;
+	transform: translateY(50%) translateX(5px) scale(0.95) !important;
+}
+
+.has-tooltip-left::before {
+	left: auto !important;
+	right: 105% !important;
+	bottom: 50% !important;
+	transform: translateY(50%) translateX(5px) !important;
+	border-top-color: transparent !important;
+	border-left-color: rgba(15, 17, 21, 0.92) !important;
+}
+
+.has-tooltip-left:hover::after {
+	transform: translateY(50%) translateX(0) scale(1) !important;
+}
+
+.has-tooltip-left:hover::before {
+	transform: translateY(50%) translateX(0) !important;
+}
+
+/* ClickUp Redesign global overrides */
+body {
+	font-family: 'Inter', sans-serif !important;
+	font-size: 13px !important;
+	line-height: 1.5 !important;
+	color: #1A1D23 !important;
+	background-color: #F7F8FA !important;
+}
+
+h1, h2, h3, h4, h5, h6, span, p, a, button, input, select, textarea, div {
+	font-family: 'Inter', sans-serif !important;
+}
+
+/* Weight: 400 regular, 500 medium, 600 semibold only — no bold 700/900 anywhere */
+.font-bold, .font-extrabold, .font-black, th {
+	font-weight: 600 !important;
+}
+.font-semibold, .font-medium {
+	font-weight: 500 !important;
+}
+.font-normal {
+	font-weight: 400 !important;
+}
+
+/* Transition: all interactive elements 150ms ease on hover */
+a, button, input, select, textarea, .task-card, .sidebar-link, [role="button"] {
+	transition: all 150ms ease-in-out !important;
+}
+
+/* No gradients anywhere */
+.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-l, .bg-gradient-to-t, .bg-gradient-to-b {
+	background-image: none !important;
+}
+.from-\[\#5D87FF\], .to-\[\#4570E6\], .from-gray-100, .to-gray-200 {
+	background-color: #4F46E5 !important;
+}
+
+/* Max shadow rule */
+.shadow-lg, .shadow-xl, .shadow-2xl, .shadow-md, .shadow-sm {
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+}
+.hover\:shadow-xl:hover, .hover\:shadow-2xl:hover {
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Sidebar Specific Redesign (ClickUp Style) */
+#app-sidebar, .azra-sidebar {
+	background-color: #FFFFFF !important;
+	border-right: 1px solid #E8EAED !important;
+}
+
+#app-sidebar a, .azra-sidebar a {
+	height: 36px !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+	border-radius: 8px !important; /* rounded-lg */
+	padding: 0 12px !important;
+	margin: 2px 0 !important;
+	display: flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	color: #6B7280 !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+}
+
+#app-sidebar a:hover, .azra-sidebar a:hover {
+	background-color: #F3F4F6 !important;
+	color: #1A1D23 !important;
+}
+
+#app-sidebar a.sidebar-link-active, .azra-sidebar a.sidebar-link-active {
+	background-color: #EEF2FF !important;
+	color: #4F46E5 !important;
+}
+
+#app-sidebar a.sidebar-link-active svg, .azra-sidebar a.sidebar-link-active svg {
+	color: #4F46E5 !important;
+}
+
+#app-sidebar a svg, .azra-sidebar a svg {
+	width: 16px !important;
+	height: 16px !important;
+	stroke-width: 1.5 !important;
+	color: #6B7280 !important;
+}
+
+#app-sidebar a:hover svg, .azra-sidebar a:hover svg {
+	color: #1A1D23 !important;
+}
+
+#app-sidebar h3, #app-sidebar h5, .azra-sidebar .sidebar-header {
+	font-size: 10px !important;
+	font-weight: 500 !important;
+	color: #9CA3AF !important;
+	letter-spacing: 0.08em !important;
+	margin-top: 24px !important;
+	margin-bottom: 8px !important;
+	padding-left: 12px !important;
+	text-transform: uppercase !important;
+	opacity: 1 !important;
+}

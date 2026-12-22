@@ -1,0 +1,476 @@
+/*
+ * CRM themes. Plain CSS (no build step) so it deploys as-is.
+ *
+ * Default: the original CRM look. Only the page shell lives here, because the layout
+ * used to force those backgrounds with inline !important styles that no theme could override.
+ *
+ * HUMYN (html[data-theme="humyn"]): light "paper" pages, dark "ink" sidebar and the
+ * purple / magenta / orange palette from the HUMYN website. Most CRM screens hardcode
+ * Tailwind colour classes, so the HUMYN block remaps the common ones. Every HUMYN rule
+ * is prefixed with html[data-theme="humyn"] so it outranks the plain utility classes,
+ * and uses !important only where app.css already does.
+ */
+
+/* ── Default shell ─────────────────────────────────────────────────────────── */
+
+html.marketing-theme,
+html.marketing-theme > body,
+#app-shell {
+    background-color: #FFFFFF !important;
+}
+
+#app-main {
+    background-color: #F7F8FA !important;
+}
+
+/* Sidebar logo (layout.brand): normal logo on the white sidebar, white logo on the dark HUMYN one */
+.brand-logo-dark {
+    display: none;
+}
+
+html[data-theme="humyn"] .brand-logo-light {
+    display: none;
+}
+
+html[data-theme="humyn"] .brand-logo-dark {
+    display: block;
+}
+
+/* Theme switch in the top bar (layout.theme-switcher) */
+.theme-switch {
+    background-color: #F7F8FA;
+    border-color: #E8EAED;
+}
+
+.theme-switch button {
+    color: #6B7280;
+}
+
+.theme-switch button:hover {
+    color: #1A1D23;
+}
+
+.theme-switch button[aria-checked="true"] {
+    background-color: #FFFFFF;
+    color: #1A1D23;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* ── HUMYN tokens ──────────────────────────────────────────────────────────── */
+
+html[data-theme="humyn"] {
+    --h-ink: #0B0A12;
+    --h-ink-2: #13111C;
+    --h-ink-3: #1C1927;
+    --h-ink-4: #272336;
+    /* Content area in the same light grey as the Default theme, white cards on top; neutral greys
+       (not warm/beige) for subtle panels, hovers and lines */
+    --h-paper: #F7F8FA;
+    --h-paper-2: #F7F7F8;
+    --h-paper-3: #EFEFF1;
+    --h-card: #FFFFFF;
+    --h-line: #E7E7EB;
+    --h-line-strong: #D6D6DC;
+
+    --h-text: #0B0A12;
+    --h-text-2: #3D3947;
+    --h-text-3: #66616F;
+    --h-text-4: #8B8694;
+    --h-text-5: #B5B0BC;
+
+    --h-on-ink: #F5F3F0;
+    --h-on-ink-muted: #908B9C;
+    --h-on-ink-faint: #5D586B;
+
+    --h-purple: #7835D5;
+    --h-purple-hover: #6527BE;
+    --h-purple-deep: #5420A3;
+    --h-purple-ink: #2E1260;
+    --h-purple-soft: #8B4FE0;
+    --h-purple-tint: #F3ECFC;
+    --h-purple-tint-2: #E9DCFA;
+    --h-purple-line: #D8C3F5;
+    --h-purple-ring: rgba(120, 53, 213, 0.28);
+    --h-magenta: #D854FF;
+    --h-orange: #FF7A4A;
+    --h-yellow: #FFE6A7;
+    --h-energy: linear-gradient(90deg, #7835D5 0%, #D854FF 38%, #FF7A4A 72%, #FFE6A7 100%);
+
+    /* Variables the CRM already uses */
+    --app-bg: var(--h-paper);
+    --glass-bg: var(--h-card);
+    --glass-elevated: var(--h-card);
+    --glass-panel: var(--h-card);
+    --glass-border: var(--h-line);
+    --glass-shadow: 0 1px 2px rgba(11, 10, 18, 0.05);
+    --glass-shadow-hover: 0 8px 24px rgba(11, 10, 18, 0.08);
+    --accent-color: var(--h-purple);
+    --accent-hover: var(--h-purple-hover);
+    --accent-pressed: var(--h-purple-deep);
+    --accent-light: var(--h-purple-tint);
+    --text-primary: var(--h-text);
+    --text-secondary: var(--h-text-3);
+    --text-muted: var(--h-text-4);
+}
+
+/* ── HUMYN shell, type and form fields ─────────────────────────────────────── */
+
+html[data-theme="humyn"].marketing-theme,
+html[data-theme="humyn"].marketing-theme > body,
+html[data-theme="humyn"] #app-shell,
+html[data-theme="humyn"] #app-main {
+    background-color: var(--h-paper) !important;
+}
+
+html[data-theme="humyn"] body {
+    color: var(--h-text) !important;
+}
+
+html[data-theme="humyn"] :is(body, h1, h2, h3, h4, h5, h6, span, p, a, button, input, select, textarea, div, label, td, th, li):not(.font-mono) {
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+}
+
+html[data-theme="humyn"] :is(h1, h2, h3) {
+    letter-spacing: -0.02em;
+}
+
+html[data-theme="humyn"] :is([type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'], [type='search'], textarea, select) {
+    background-color: var(--h-card) !important;
+    border-color: var(--h-line-strong) !important;
+    color: var(--h-text) !important;
+}
+
+html[data-theme="humyn"] :is([type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'], [type='search'], textarea, select):focus {
+    border-color: var(--h-purple) !important;
+    box-shadow: 0 0 0 3px var(--h-purple-ring) !important;
+}
+
+html[data-theme="humyn"] ::selection {
+    background: var(--h-purple-tint-2);
+    color: var(--h-text);
+}
+
+html[data-theme="humyn"] .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--h-paper-3);
+}
+
+/* ── HUMYN top bar ─────────────────────────────────────────────────────────── */
+
+html[data-theme="humyn"] #app-topbar {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(12px);
+    border-color: var(--h-line) !important;
+}
+
+html[data-theme="humyn"] .theme-switch {
+    background-color: var(--h-paper-3);
+    border-color: var(--h-line);
+}
+
+html[data-theme="humyn"] .theme-switch button {
+    color: var(--h-text-3);
+}
+
+html[data-theme="humyn"] .theme-switch button:hover {
+    color: var(--h-text);
+}
+
+html[data-theme="humyn"] .theme-switch button[aria-checked="true"] {
+    background-color: var(--h-ink);
+    color: var(--h-on-ink);
+}
+
+/* ── HUMYN sidebar (ink) ───────────────────────────────────────────────────── */
+/* app.css styles #app-sidebar links by id with !important, so these match that and add the theme attribute */
+
+html[data-theme="humyn"] #app-sidebar {
+    background-color: var(--h-ink) !important;
+    border-color: var(--h-ink-3) !important;
+    background-image: radial-gradient(120% 40% at 0% 100%, rgba(120, 53, 213, 0.22), transparent 70%);
+}
+
+html[data-theme="humyn"] #app-sidebar > div:first-child {
+    border-color: var(--h-ink-3) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar :is(h3, h5) {
+    color: var(--h-on-ink-faint) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar a {
+    color: var(--h-on-ink-muted) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar a svg {
+    color: var(--h-on-ink-faint) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar a:hover {
+    background-color: rgba(245, 243, 240, 0.06) !important;
+    color: var(--h-on-ink) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar a:hover svg {
+    color: var(--h-on-ink) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar a.sidebar-link-active {
+    background: linear-gradient(90deg, var(--h-purple) 0%, #A345E8 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 20px -8px rgba(216, 84, 255, 0.6) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar a.sidebar-link-active svg {
+    color: #FFFFFF !important;
+}
+
+/* Brand link at the top (layout.brand) keeps its own look */
+html[data-theme="humyn"] #app-sidebar > div:first-child a,
+html[data-theme="humyn"] #app-sidebar > div:first-child a:hover {
+    background-color: transparent !important;
+    color: var(--h-on-ink) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar .text-\[\#1A1D23\] {
+    color: var(--h-on-ink) !important;
+}
+
+html[data-theme="humyn"] #app-sidebar .bg-\[\#4F46E5\] {
+    background-image: linear-gradient(135deg, #7835D5 0%, #D854FF 55%, #FF7A4A 100%);
+}
+
+html[data-theme="humyn"] #app-sidebar.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--h-ink-4);
+}
+
+/* ── HUMYN surfaces ────────────────────────────────────────────────────────── */
+
+html[data-theme="humyn"] .bg-white {
+    background-color: var(--h-card);
+}
+
+html[data-theme="humyn"] :is(.bg-\[\#F7F8FA\], .bg-gray-50, .bg-slate-50, .bg-\[\#F6F9FF\], .bg-\[\#F8FAFC\]) {
+    background-color: var(--h-paper-2);
+}
+
+/* Whole-page wrappers (e.g. Meeting Rooms) use the same light grey as inner panels; keep pages white */
+html[data-theme="humyn"] #app-main :is(.bg-\[\#F7F8FA\], .bg-gray-50, .bg-slate-50).min-h-screen {
+    background-color: var(--h-paper);
+}
+
+html[data-theme="humyn"] :is(.bg-gray-50\/50, .bg-\[\#F6F9FF\]\/50) {
+    background-color: rgba(239, 239, 241, 0.6);
+}
+
+html[data-theme="humyn"] :is(.bg-gray-100, .bg-slate-100, .bg-\[\#F3F4F6\]) {
+    background-color: var(--h-paper-3);
+}
+
+html[data-theme="humyn"] :is(.hover\:bg-gray-50, .hover\:bg-\[\#F7F8FA\], .hover\:bg-\[\#F6F9FF\], .hover\:bg-slate-50, .hover\:bg-gray-100):hover {
+    background-color: var(--h-paper-3);
+}
+
+html[data-theme="humyn"] :is(.bg-black, .bg-gray-900, .bg-\[\#2A3547\], .bg-slate-900) {
+    background-color: var(--h-ink);
+}
+
+html[data-theme="humyn"] :is(.hover\:bg-black, .hover\:bg-gray-900, .hover\:bg-gray-800):hover {
+    background-color: var(--h-ink-3);
+}
+
+/* ── HUMYN borders ─────────────────────────────────────────────────────────── */
+
+html[data-theme="humyn"] :is(.border-\[\#E8EAED\], .border-\[\#EAEFF4\], .border-gray-50, .border-gray-100, .border-gray-200, .border-slate-100, .border-slate-200, .border-\[\#F6F9FF\]) {
+    border-color: var(--h-line);
+}
+
+html[data-theme="humyn"] :is(.border-gray-300, .hover\:border-\[\#D1D5DB\]:hover) {
+    border-color: var(--h-line-strong);
+}
+
+html[data-theme="humyn"] :is(.divide-\[\#E8EAED\], .divide-gray-100, .divide-gray-200, .divide-slate-100) > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--h-line);
+}
+
+/* ── HUMYN text ────────────────────────────────────────────────────────────── */
+
+html[data-theme="humyn"] :is(.text-\[\#1A1D23\], .text-\[\#2A3547\], .text-gray-900, .text-slate-900, .text-\[\#1E293B\], .hover\:text-gray-900:hover, .hover\:text-\[\#1A1D23\]:hover, .hover\:text-\[\#2A3547\]:hover) {
+    color: var(--h-text);
+}
+
+html[data-theme="humyn"] :is(.text-gray-800, .text-slate-800) {
+    color: var(--h-ink-3);
+}
+
+html[data-theme="humyn"] :is(.text-gray-700, .text-slate-700, .text-\[\#4B5563\]) {
+    color: var(--h-text-2);
+}
+
+html[data-theme="humyn"] :is(.text-gray-600, .text-slate-600) {
+    color: #4F4A5A;
+}
+
+html[data-theme="humyn"] :is(.text-\[\#6B7280\], .text-\[\#5A6A85\], .text-\[\#7C8FAC\], .text-gray-500, .text-slate-500) {
+    color: var(--h-text-3);
+}
+
+html[data-theme="humyn"] :is(.text-gray-400, .text-slate-400, .text-\[\#9CA3AF\]) {
+    color: var(--h-text-4);
+}
+
+html[data-theme="humyn"] :is(.text-gray-300, .text-slate-300) {
+    color: var(--h-text-5);
+}
+
+/* ── HUMYN accent: indigo / blue → purple ──────────────────────────────────── */
+
+html[data-theme="humyn"] :is(.text-\[\#4F46E5\], .text-\[\#5D87FF\], .text-\[\#5B5FC7\], .text-indigo-600, .text-blue-600, .text-blue-500, .text-indigo-600) {
+    color: var(--h-purple);
+}
+
+html[data-theme="humyn"] :is(.text-indigo-500) {
+    color: var(--h-purple-soft);
+}
+
+html[data-theme="humyn"] :is(.text-indigo-700, .text-blue-700) {
+    color: var(--h-purple-deep);
+}
+
+html[data-theme="humyn"] :is(.text-blue-900, .text-indigo-900) {
+    color: var(--h-purple-ink);
+}
+
+html[data-theme="humyn"] :is(.hover\:text-\[\#4F46E5\], .hover\:text-\[\#5D87FF\], .hover\:text-indigo-600, .hover\:text-blue-600, .hover\:text-blue-500):hover,
+html[data-theme="humyn"] .group:hover :is(.group-hover\:text-\[\#5D87FF\], .group-hover\:text-indigo-600, .group-hover\:text-blue-600) {
+    color: var(--h-purple);
+}
+
+html[data-theme="humyn"] .hover\:text-\[\#4338CA\]:hover {
+    color: var(--h-purple-hover);
+}
+
+html[data-theme="humyn"] :is(.bg-\[\#4F46E5\], .bg-\[\#5D87FF\], .bg-indigo-600, .bg-blue-600, .bg-blue-500) {
+    background-color: var(--h-purple);
+}
+
+html[data-theme="humyn"] :is(.hover\:bg-\[\#4338CA\], .hover\:bg-indigo-700, .hover\:bg-blue-700, .hover\:bg-indigo-600, .hover\:bg-blue-600):hover,
+html[data-theme="humyn"] .group:hover .group-hover\:bg-\[\#5D87FF\] {
+    background-color: var(--h-purple-hover);
+}
+
+html[data-theme="humyn"] :is(.bg-\[\#EEF2FF\], .bg-\[\#ECF2FF\], .bg-indigo-50, .bg-blue-50) {
+    background-color: var(--h-purple-tint);
+}
+
+html[data-theme="humyn"] :is(.bg-blue-100, .bg-indigo-100) {
+    background-color: var(--h-purple-tint-2);
+}
+
+html[data-theme="humyn"] :is(.hover\:bg-blue-50, .hover\:bg-blue-50\/50, .hover\:bg-indigo-50):hover {
+    background-color: var(--h-purple-tint);
+}
+
+html[data-theme="humyn"] :is(.border-blue-100, .border-indigo-100, .border-blue-200) {
+    border-color: var(--h-purple-line);
+}
+
+html[data-theme="humyn"] :is(.border-blue-300) {
+    border-color: #C6A6F0;
+}
+
+html[data-theme="humyn"] :is(.border-\[\#4F46E5\], .border-indigo-600, .border-indigo-500, .border-blue-500),
+html[data-theme="humyn"] :is(.hover\:border-\[\#4F46E5\], .hover\:border-\[\#5D87FF\]):hover,
+html[data-theme="humyn"] :is(.focus\:border-\[\#4F46E5\], .focus\:border-\[\#5D87FF\], .focus\:border-blue-500, .focus\:border-indigo-500):focus {
+    border-color: var(--h-purple);
+}
+
+html[data-theme="humyn"] :is(.focus\:ring-\[\#4F46E5\], .focus\:ring-indigo-500, .focus\:ring-blue-500, .focus\:ring-\[\#5D87FF\]\/20):focus {
+    --tw-ring-color: var(--h-purple-ring);
+}
+
+/* Gradients: indigo/blue → HUMYN purple / magenta */
+
+html[data-theme="humyn"] .from-\[\#312E81\] {
+    --tw-gradient-from: var(--h-ink-2) var(--tw-gradient-from-position) !important;
+}
+
+html[data-theme="humyn"] :is(.from-\[\#5D87FF\], .from-blue-500, .from-blue-600, .from-indigo-500) {
+    --tw-gradient-from: var(--h-purple) var(--tw-gradient-from-position) !important;
+}
+
+html[data-theme="humyn"] .from-blue-50 {
+    --tw-gradient-from: var(--h-purple-tint) var(--tw-gradient-from-position) !important;
+}
+
+html[data-theme="humyn"] .via-\[\#4F46E5\] {
+    --tw-gradient-stops: var(--tw-gradient-from), var(--h-purple) var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+}
+
+html[data-theme="humyn"] :is(.to-\[\#818CF8\], .to-\[\#4570E6\], .to-indigo-600, .to-indigo-700, .to-blue-600) {
+    --tw-gradient-to: var(--h-magenta) var(--tw-gradient-to-position) !important;
+}
+
+html[data-theme="humyn"] .to-indigo-50 {
+    --tw-gradient-to: #FCEFF8 var(--tw-gradient-to-position) !important;
+}
+
+/* app.css turns gradients off and paints these two classes solid indigo with !important */
+html[data-theme="humyn"] :is(.from-\[\#5D87FF\], .to-\[\#4570E6\]) {
+    background-color: var(--h-purple) !important;
+}
+
+/* ── HUMYN: inline style="" colours ────────────────────────────────────────── */
+/* Many screens set colours inline; match the common values (any case, with or without a space). */
+/* Text rules skip elements that also set background-color, so "color:" never hits "background-color:". */
+
+html[data-theme="humyn"] :is([style*="color:#1A1D23" i], [style*="color: #1A1D23" i], [style*="color:#111827" i], [style*="color: #111827" i]):not([style*="background-color" i]) {
+    color: var(--h-text) !important;
+}
+
+html[data-theme="humyn"] :is([style*="color:#4B5563" i], [style*="color: #4B5563" i], [style*="color:#374151" i], [style*="color: #374151" i]):not([style*="background-color" i]) {
+    color: var(--h-text-2) !important;
+}
+
+html[data-theme="humyn"] :is([style*="color:#6B7280" i], [style*="color: #6B7280" i]):not([style*="background-color" i]) {
+    color: var(--h-text-3) !important;
+}
+
+html[data-theme="humyn"] :is([style*="color:#9CA3AF" i], [style*="color: #9CA3AF" i], [style*="color:#94A3B8" i], [style*="color: #94A3B8" i]):not([style*="background-color" i]) {
+    color: var(--h-text-4) !important;
+}
+
+html[data-theme="humyn"] :is([style*="color:#4F46E5" i], [style*="color: #4F46E5" i]):not([style*="background-color" i]) {
+    color: var(--h-purple) !important;
+}
+
+html[data-theme="humyn"] :is([style*="background:#4F46E5" i], [style*="background: #4F46E5" i], [style*="background-color:#4F46E5" i], [style*="background-color: #4F46E5" i]) {
+    background: var(--h-purple) !important;
+}
+
+html[data-theme="humyn"] :is([style*="background:#EEF2FF" i], [style*="background: #EEF2FF" i], [style*="background-color:#EEF2FF" i], [style*="background-color: #EEF2FF" i]) {
+    background: var(--h-purple-tint) !important;
+}
+
+html[data-theme="humyn"] :is([style*="background:#F3F4F6" i], [style*="background: #F3F4F6" i], [style*="background-color:#F3F4F6" i], [style*="background-color: #F3F4F6" i]) {
+    background: var(--h-paper-3) !important;
+}
+
+html[data-theme="humyn"] :is([style*="background:#F9FAFB" i], [style*="background: #F9FAFB" i], [style*="background:#F7F8FA" i], [style*="background: #F7F8FA" i]) {
+    background: var(--h-paper-2) !important;
+}
+
+html[data-theme="humyn"] :is([style*="background:#FFFFFF" i], [style*="background: #FFFFFF" i], [style*="background-color:#FFFFFF" i], [style*="background-color: #FFFFFF" i]) {
+    background: var(--h-card) !important;
+}
+
+html[data-theme="humyn"] :is([style*="#E8EAED" i], [style*="#EAEFF4" i], [style*="#E5E7EB" i]) {
+    border-color: var(--h-line) !important;
+}
+
+html[data-theme="humyn"] :is([style*="#D1D5DB" i]) {
+    border-color: var(--h-line-strong) !important;
+}
+
+html[data-theme="humyn"] :is([style*="#C7D2FE" i]) {
+    border-color: var(--h-purple-line) !important;
+}
