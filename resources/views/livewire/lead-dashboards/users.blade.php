@@ -195,7 +195,7 @@ new #[Layout('layouts.admin')] class extends Component {
         $orgId = $this->orgId();
 
         return [
-            'superAdmins' => User::where('org_id', $orgId)->role(User::SUPER_ADMIN_ROLE)->orderBy('name')->pluck('name'),
+            'superAdmins' => User::where('org_id', $orgId)->whereHas('roles', fn ($r) => $r->whereIn('name', User::SUPER_ADMIN_ROLES))->orderBy('name')->pluck('name'),
             'people' => $this->people()->with(['roles', 'leadDashboards:lead_dashboards.id,name'])->orderBy('name')->get(),
             'dashboards' => LeadDashboard::forOrg($orgId)->orderBy('name')->get(['id', 'name', 'is_active']),
             'editing' => $this->editingId ? $this->people()->find($this->editingId) : null,

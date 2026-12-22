@@ -23,6 +23,9 @@ class User extends Authenticatable
     /** Same rights as a Lead Dashboard Manager; the role CRM admins had, kept so their accounts carry over */
     public const SUPER_ADMIN_ROLE = 'Admin';
 
+    /** In the CRM a "Head of Client Service" had every right an Admin had; here too, for accounts brought over */
+    public const SUPER_ADMIN_ROLES = [self::SUPER_ADMIN_ROLE, 'Head of Client Service'];
+
     protected $fillable = [
         'org_id',
         'name',
@@ -56,7 +59,8 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->hasRole(self::SUPER_ADMIN_ROLE);
+        // The role only: never a name or email, which people can edit on their own account page
+        return $this->hasAnyRole(self::SUPER_ADMIN_ROLES);
     }
 
     public function initials(): string

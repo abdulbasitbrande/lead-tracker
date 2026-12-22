@@ -263,10 +263,9 @@ class LeadTrackerSecurityTest extends TestCase
 
     // ---------------------------------------------------------------- production settings
 
-    /** The value config/session.php gives "secure" with these .env values */
-    private function secureCookieWith(array $env): mixed
+    /** What a config file gives with these .env values (and none of the other $keys set) */
+    private function configWith(string $file, array $keys, array $env): array
     {
-        $keys = ['APP_URL', 'FORCE_HTTPS', 'SESSION_SECURE_COOKIE'];
         $before = [];
         foreach ($keys as $key) {
             $before[$key] = [$_ENV[$key] ?? null, $_SERVER[$key] ?? null, getenv($key)];
@@ -278,7 +277,7 @@ class LeadTrackerSecurityTest extends TestCase
             }
         }
         try {
-            return (require config_path('session.php'))['secure'];
+            return require config_path($file . '.php');
         } finally {
             foreach ($before as $key => [$e, $s, $g]) {
                 unset($_ENV[$key], $_SERVER[$key]);
@@ -294,6 +293,11 @@ class LeadTrackerSecurityTest extends TestCase
                 }
             }
         }
+    }
+
+    private function secureCookieWith(array $env): mixed
+    {
+        return $this->configWith('session', ['APP_URL', 'FORCE_HTTPS', 'SESSION_SECURE_COOKIE'], $env)['secure'];
     }
 
     public function test_the_session_cookie_is_https_only_whenever_the_app_is_served_over_https(): void
@@ -314,5 +318,62 @@ class LeadTrackerSecurityTest extends TestCase
         $this->assertSame('+04:00', config('database.connections.mariadb.timezone'));
         $this->assertSame('Asia/Dubai', config('app.timezone'));
         $this->assertSame(20, config('auth.idle_timeout'));
+    }
+
+    public function test_the_crms_mail_settings_work_as_they_are(): void
+    {
+        $keys = ['MAIL_SCHEME', 'MAIL_ENCRYPTION', 'SENDGRID_API_KEY'];
+        $scheme = fn (array $env) => $this->configWith('mail', $keys, $env)['mailers']['smtp']['scheme'];
+
+        // MAIL_ENCRYPTION, as older .env files have it
+        $this->assertSame('smtp', $scheme(['MAIL_ENCRYPTION' => 'tls']));
+        $this->assertSame('smtps', $scheme(['MAIL_ENCRYPTION' => 'ssl']));
+        $this->assertSame('smtp', $scheme(['MAIL_ENCRYPTION' => 'STARTTLS']));
+        // MAIL_SCHEME wins, in either spelling
+        $this->assertSame('smtps', $scheme(['MAIL_SCHEME' => 'smtps', 'MAIL_ENCRYPTION' => 'tls']));
+        $this->assertSame('smtp', $scheme(['MAIL_SCHEME' => 'tls']));
+        // Not set, "null" or anything else: the mailer decides from the port
+        $this->assertNull($scheme([]));
+        $this->assertNull($scheme(['MAIL_SCHEME' => 'null']));
+        $this->assertNull($scheme(['MAIL_ENCRYPTION' => 'none']));
+
+        $sendgrid = $this->configWith('mail', $keys, ['SENDGRID_API_KEY' => 'test-key'])['mailers']['sendgrid'];
+        $this->assertSame(['smtp', 'smtp', 'smtp.sendgrid.net', 587, 'apikey', 'test-key'], [$sendgrid['transport'], $sendgrid['scheme'], $sendgrid['host'], $sendgrid['port'], $sendgrid['username'], $sendgrid['password']]);
+
+        // The mailer is built without complaint ("The tls scheme is not supported" was the CRM's old error)
+        config(['mail.mailers.smtp.scheme' => $scheme(['MAIL_ENCRYPTION' => 'tls']), 'mail.mailers.sendgrid' => $sendgrid]);
+        $this->assertInstanceOf(\Illuminate\Mail\Mailer::class, app('mail.manager')->mailer('smtp'));
+        $this->assertInstanceOf(\Illuminate\Mail\Mailer::class, app('mail.manager')->mailer('sendgrid'));
+    }
+
+    // ---------------------------------------------------------------- Head of Client Service
+
+    public function test_a_head_of_client_service_has_an_admins_rights_as_in_the_crm(): void
+    {
+        // The role comes with the migrations, for accounts brought over from the CRM
+        $head = $this->user('Hana Head', 'Head of Client Service');
+        $dashboard = LeadDashboard::create(['org_id' => $this->org->id, 'name' => 'Al Noor Clinic']);
+
+        $this->assertTrue($head->isAdmin());
+        $this->assertTrue(\App\Services\LeadDashboard\LeadDashboardAccess::seesAll($head));
+        $this->assertTrue(\App\Services\LeadDashboard\LeadDashboardAccess::canAccess($head, $dashboard));
+
+        $this->post(route('lead-dashboards.login.post'), ['email' => $head->email, 'password' => 'secret-pass'])->assertRedirect(route('lead-dashboards.index'));
+        $this->get(route('lead-dashboards.index'))->assertOk()->assertSee('Al Noor Clinic')->assertSee('New lead dashboard');
+        $this->get(route('lead-dashboards.show', $dashboard))->assertOk();
+        $this->get(route('lead-dashboards.activity'))->assertOk();
+        $this->get(route('lead-dashboards.sign-ins'))->assertOk();
+        // Named with the other super admins, not listed as a person to edit
+        $this->user('Sara Super', 'Admin');
+        $this->get(route('lead-dashboards.users'))->assertOk()->assertSee('Super admins see every client dashboard too, without being listed here: Hana Head, Sara Super.');
+
+        // Another organization's stays closed to them
+        $elsewhere = Organization::create(['name' => 'Other Agency', 'slug' => 'other-agency']);
+        $foreign = LeadDashboard::create(['org_id' => $elsewhere->id, 'name' => 'Rose Garden Spa']);
+        $this->assertFalse(\App\Services\LeadDashboard\LeadDashboardAccess::canAccess($head, $foreign));
+        $this->get(route('lead-dashboards.show', $foreign))->assertStatus(404);
+
+        // Without the role, no rights
+        $this->assertFalse($this->user('Plain Person', null)->isAdmin());
     }
 }

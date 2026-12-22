@@ -41,7 +41,8 @@ class LeadTrackerStandaloneTest extends TestCase
             $this->assertTrue(Schema::hasTable($table), $table);
         }
         // The roles come with the migrations: nothing to seed
-        $this->assertSame(['Admin', 'Lead Dashboard Manager', 'Lead Dashboard Member'], Role::orderBy('name')->pluck('name')->all());
+        $this->assertSame(['Admin', 'Head of Client Service', 'Lead Dashboard Manager', 'Lead Dashboard Member'], Role::orderBy('name')->pluck('name')->all());
+        $this->assertTrue(Schema::hasColumns('user_login_logs', ['user_id', 'organization_id', 'email', 'ip_address', 'user_agent', 'status', 'login_at']));
 
         // The lead tables have the columns the CRM's had, so its rows load as they are
         foreach (['url_lead_source', 'form_name', 'channel', 'owner_id', 'dedupe_hash', 'first_viewed_at', 'deleted_at', 'extra'] as $column) {

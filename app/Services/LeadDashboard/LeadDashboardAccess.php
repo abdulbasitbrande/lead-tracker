@@ -9,7 +9,7 @@ use App\Models\User;
  * Who runs the Client Lead Dashboards pages (/lead-dashboards: create client dashboards, edit them, work their
  * leads, export), managed on Lead Dashboards → Users (docs/lead-dashboards.md, "Users"):
  *
- * - Lead Dashboard Admins (the "Lead Dashboard Manager" role, and the super admin role User::SUPER_ADMIN_ROLE): every
+ * - Lead Dashboard Admins (the "Lead Dashboard Manager" role, and the super admin roles User::SUPER_ADMIN_ROLES): every
  *   client dashboard of their organization; they create and delete dashboards and manage these users.
  * - Lead Dashboard Members (an RM, "Lead Dashboard Member" role): only the client dashboards they are given. They work
  *   them (open, logins, landing pages, settings, import, export) but cannot create or delete dashboards or manage users.
