@@ -3,6 +3,7 @@
 use App\Http\Controllers\LeadDashboard\ExportController;
 use App\Http\Controllers\LeadDashboard\IntakeController;
 use App\Http\Controllers\LeadDashboard\LoginController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\LeadDashboard\OpenClientDashboardController;
 use App\Services\LeadDashboard\LeadAudit;
 use Illuminate\Http\Request;
@@ -26,6 +27,9 @@ Route::post('/session/active', fn () => response()->noContent())->middleware(['a
 Route::get('/session/token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store, private'))
     ->middleware('throttle:60,1')->name('session.token');
 
+// Uploaded pictures: team members' photos, the agency's logo and icon (MediaController)
+Route::get('/media/{path}', MediaController::class)->where('path', '(avatars|branding)/[A-Za-z0-9._-]+')->name('media');
+
 // --- The agency's team (guard "web"). Each page checks the person's role (LeadDashboardAccess). ---
 Route::middleware(['auth'])->group(function () {
     Volt::route('/lead-dashboards', 'lead-dashboards.index')->name('lead-dashboards.index');
@@ -35,7 +39,9 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('/lead-dashboards/activity', 'lead-dashboards.activity')->name('lead-dashboards.activity');
     // Who signed in, and who tried to (admins only)
     Volt::route('/lead-dashboards/sign-ins', 'lead-dashboards.sign-ins')->name('lead-dashboards.sign-ins');
-    // The signed-in person's own name, email and password
+    // The agency's name, logo, icon and privacy policy link as clients see them (admins only)
+    Volt::route('/lead-dashboards/branding', 'lead-dashboards.branding')->name('lead-dashboards.branding');
+    // The signed-in person's own name, email, photo and password
     Volt::route('/lead-dashboards/account', 'lead-dashboards.account')->name('profile');
     Volt::route('/lead-dashboards/{leadDashboard}', 'lead-dashboards.show')->whereNumber('leadDashboard')->name('lead-dashboards.show');
     // "Open": straight into the client's dashboard, no client password (LeadDashboard\OpenClientDashboardController)

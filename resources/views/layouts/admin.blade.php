@@ -3,12 +3,13 @@
 @php
     $teamUser = auth('web')->user();
     $teamAdmin = \App\Services\LeadDashboard\LeadDashboardAccess::seesAll($teamUser);
-    $subPage = request()->routeIs('lead-dashboards.users', 'lead-dashboards.activity', 'lead-dashboards.sign-ins', 'profile');
+    $subPage = request()->routeIs('lead-dashboards.users', 'lead-dashboards.activity', 'lead-dashboards.sign-ins', 'lead-dashboards.branding', 'profile');
     // [route, label, active, icon]
     $menu = array_values(array_filter([
         ['lead-dashboards.index', 'Lead Dashboards', request()->routeIs('lead-dashboards.*') && ! $subPage, 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
         $teamAdmin ? ['lead-dashboards.users', 'Users', request()->routeIs('lead-dashboards.users'), 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'] : null,
         $teamAdmin ? ['lead-dashboards.activity', 'Activity', request()->routeIs('lead-dashboards.activity'), 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'] : null,
+        $teamAdmin ? ['lead-dashboards.branding', 'Branding', request()->routeIs('lead-dashboards.branding'), 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'] : null,
         $teamAdmin ? ['lead-dashboards.sign-ins', 'Sign-ins', request()->routeIs('lead-dashboards.sign-ins'), 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'] : null,
     ]));
 @endphp
@@ -97,7 +98,11 @@
                                 <p class="text-[10px] font-bold text-[#7C8FAC] leading-none">{{ $teamAdmin ? 'Admin' : 'Member' }}</p>
                             </div>
                             <div class="h-10 w-10 rounded-full border-2 border-[var(--accent-color)] p-0.5 ring-2 ring-gray-50 bg-white">
-                                <span class="h-full w-full rounded-full bg-[var(--accent-light)] text-[var(--accent-color)] text-[11px] font-black flex items-center justify-center">{{ $teamUser->initials() }}</span>
+                                @if ($teamPhoto = $teamUser->avatarUrl())
+                                    <img src="{{ $teamPhoto }}" alt="" class="h-full w-full rounded-full object-cover">
+                                @else
+                                    <span class="h-full w-full rounded-full bg-[var(--accent-light)] text-[var(--accent-color)] text-[11px] font-black flex items-center justify-center">{{ $teamUser->initials() }}</span>
+                                @endif
                             </div>
                         </button>
                         <div x-show="open" x-cloak x-transition class="absolute right-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
@@ -110,7 +115,7 @@
                                     <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                                     </div>
-                                    Account &amp; password
+                                    Account, photo &amp; password
                                 </a>
                             </div>
                             <div class="h-px bg-gray-50 mx-2"></div>

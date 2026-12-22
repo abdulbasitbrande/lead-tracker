@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Nothing here is handed out by link (imports are read and removed), so no storage/{path} routes
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

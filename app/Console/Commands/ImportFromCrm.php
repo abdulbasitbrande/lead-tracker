@@ -95,9 +95,13 @@ class ImportFromCrm extends Command
             ->merge($this->crm->table('users')->whereIn('id', $userIds)->distinct()->pluck('org_id'))
             ->map(fn ($id) => $id ?? $fallbackOrg)->filter()->unique()->values()->all();
 
-        $work = function () use ($userIds, $orgIds, $fallbackOrg, $crmSchema) {
-            $this->copy('organizations', fn (Builder $q) => $q->whereIn('id', $orgIds), function (array $row) {
+        // The name clients saw on their sign-in page was the CRM's title; here it is the organization's brand name
+        $titles = $crmSchema->hasColumn('organizations', 'crm_title') ? $this->crm->table('organizations')->whereIn('id', $orgIds)->pluck('crm_title', 'id') : collect();
+
+        $work = function () use ($userIds, $orgIds, $fallbackOrg, $crmSchema, $titles) {
+            $this->copy('organizations', fn (Builder $q) => $q->whereIn('id', $orgIds), function (array $row) use ($titles) {
                 $row['slug'] = filled($row['slug'] ?? null) ? $row['slug'] : (Str::slug((string) $row['name']) ?: 'organization') . '-' . $row['id'];
+                $row['brand_name'] = filled($titles[$row['id']] ?? null) ? $titles[$row['id']] : ($row['brand_name'] ?? null);
 
                 return $row;
             });
@@ -146,6 +150,7 @@ class ImportFromCrm extends Command
         $this->info('Done. Everyone signs in with the email or username and password they had in the CRM.');
         $this->line('Next: change the script line (or form address) on each landing page to this address; the connection keys are the same.');
         $this->line('Then send a test lead to each dashboard and open it. Until a page is changed it keeps sending leads to the CRM.');
+        $this->line('Photos and the logo are files: copy the CRM\'s storage/app/public/avatars and storage/app/public/branding folders into this app\'s storage/app/public.');
 
         return self::SUCCESS;
     }

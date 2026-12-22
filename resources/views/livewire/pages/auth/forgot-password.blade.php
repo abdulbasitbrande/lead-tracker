@@ -88,8 +88,12 @@ $sendPasswordResetLink = function () {
             </form>
 
             <!-- Footer info -->
-            <div class="pt-8 border-t border-[#E8EAED] text-[11px] text-[#9CA3AF]">
+            <div class="pt-8 border-t border-[#E8EAED] text-[11px] text-[#9CA3AF] flex items-center justify-between gap-3">
                 <span>© {{ date('Y') }} {{ \App\Support\Branding::title() }}. All rights reserved.</span>
+                {{-- Set on Lead Dashboards → Branding (or BRAND_PRIVACY_URL) --}}
+                @if ($privacyUrl = \App\Support\Branding::privacyUrl())
+                    <a href="{{ $privacyUrl }}" target="_blank" rel="noopener" class="hover:text-gray-600 transition-colors">Privacy Policy</a>
+                @endif
             </div>
         </div>
     </div>

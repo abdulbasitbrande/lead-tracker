@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Organization extends Model
 {
-    protected $fillable = ['name', 'slug'];
+    /** brand_name, logo_path, favicon_path, privacy_url: Lead Dashboards → Branding (App\Support\Branding) */
+    protected $fillable = ['name', 'slug', 'brand_name', 'logo_path', 'favicon_path', 'privacy_url'];
 
     public function users(): HasMany
     {

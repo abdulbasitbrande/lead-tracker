@@ -36,7 +36,7 @@ new #[Layout('layouts.guest', ['metaDescription' => 'Admin sign-in for Lead Trac
                 </p>
                 @if (session('idle_logout') || request()->boolean('idle'))
                     <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800" role="status">
-                        For security you were signed out after {{ (int) config('auth.idle_timeout', 20) }} minutes without activity. Sign in again to continue.
+                        For security you were signed out after {{ (int) config('auth.idle_timeout', 20) }} {{ (int) config('auth.idle_timeout', 20) === 1 ? 'minute' : 'minutes' }} without activity. Sign in again to continue.
                     </p>
                 @endif
             </div>

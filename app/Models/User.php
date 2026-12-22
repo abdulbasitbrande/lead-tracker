@@ -31,6 +31,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'avatar',
     ];
 
     protected $hidden = [
@@ -61,6 +62,12 @@ class User extends Authenticatable
     {
         // The role only: never a name or email, which people can edit on their own account page
         return $this->hasAnyRole(self::SUPER_ADMIN_ROLES);
+    }
+
+    /** Their photo (Account page), or null: the initials show instead */
+    public function avatarUrl(): ?string
+    {
+        return \App\Support\Branding::mediaUrl($this->avatar);
     }
 
     public function initials(): string

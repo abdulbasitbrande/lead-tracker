@@ -58,16 +58,17 @@ class LeadTrackerCrmImportTest extends TestCase
         $crm = DB::connection('crm');
         $schema = Schema::connection('crm');
         $schema->table('users', function (Blueprint $table) {
-            $table->string('avatar')->nullable();
             $table->string('theme')->nullable();
             $table->string('smtp_password')->nullable();
         });
+        // The CRM's organizations have a title and a logo; the other branding columns are Lead Tracker's
+        $schema->table('organizations', fn (Blueprint $table) => $table->dropColumn(['brand_name', 'favicon_path', 'privacy_url']));
         $schema->table('organizations', fn (Blueprint $table) => $table->string('crm_title')->nullable());
         $schema->table('notifications', fn (Blueprint $table) => $table->softDeletes());
 
         $now = now()->toDateTimeString();
         $stamp = ['created_at' => $now, 'updated_at' => $now];
-        $crm->table('organizations')->insert(['id' => 7, 'name' => 'Brande', 'slug' => 'brande', 'crm_title' => 'Brande CRM', ...$stamp]);
+        $crm->table('organizations')->insert(['id' => 7, 'name' => 'Brande', 'slug' => 'brande', 'crm_title' => 'Brande CRM', 'logo_path' => 'branding/brande.png', ...$stamp]);
 
         $crm->table('roles')->insert(['name' => 'SEO Tech', 'guard_name' => 'web', ...$stamp]);
         $roles = $crm->table('roles')->pluck('id', 'name');
@@ -153,6 +154,10 @@ class LeadTrackerCrmImportTest extends TestCase
         // The organization, with Lead Tracker's columns only
         $org = Organization::sole();
         $this->assertSame([7, 'Brande', 'brande'], [$org->id, $org->name, $org->slug]);
+        // The name clients saw (the CRM's title), and where the logo and photos are; the files are copied by hand
+        $this->assertSame(['Brande CRM', 'branding/brande.png', null], [$org->brand_name, $org->logo_path, $org->privacy_url]);
+        $this->assertSame('avatars/11.jpg', User::find(11)->avatar);
+        $this->assertNull(User::find(11)->avatarUrl(), 'no picture until its file is here');
 
         // The people who ran the lead dashboards, with their ids and their roles by name; nobody else
         $this->assertSame([11, 12, 13, 14, 16], User::orderBy('id')->pluck('id')->all());
