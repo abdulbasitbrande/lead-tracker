@@ -158,6 +158,11 @@ lead; Open client dashboard; changing a cell on the sheet; CSV, Excel and Word e
 page showing all of it; the client's own sign-in with username and password and every client page; the Users and
 Account pages; the phone layout.
 
+A clean install was also done from the committed files alone, in an empty folder outside the repository
+(`git archive`, then the README's steps): `composer install`, `.env`, key, `migrate`, `lead-tracker:install`,
+`npm ci`, `npm run build`, `php artisan test` (92 pass), the sign-in page and built CSS served, and
+`config:cache`, `route:cache`, `view:cache`.
+
 Not checked: sending real email (the local mailer was `log`), MySQL (tests and the local run used SQLite), an
 install in a sub-folder, and a production server behind a proxy.
 
