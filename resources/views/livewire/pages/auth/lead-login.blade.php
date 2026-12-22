@@ -34,6 +34,11 @@ new #[Layout('layouts.guest', ['metaDescription' => 'Admin sign-in for Lead Trac
                 <p class="mt-2 text-xs text-[#6B7280] font-medium tracking-wide">
                     Sign in with your admin email and password to manage client lead dashboards, follow up on new leads and track every enquiry.
                 </p>
+                @if (session('idle_logout') || request()->boolean('idle'))
+                    <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800" role="status">
+                        For security you were signed out after {{ (int) config('auth.idle_timeout', 20) }} minutes without activity. Sign in again to continue.
+                    </p>
+                @endif
             </div>
 
             <form method="POST" action="{{ route('lead-dashboards.login.post') }}" class="space-y-6">

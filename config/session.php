@@ -167,9 +167,13 @@ return [
     | to the server if the browser has a HTTPS connection. This will keep
     | the cookie from being sent to you when it can't be done securely.
     |
+    | On by default whenever the app is served over HTTPS (APP_URL starts with
+    | https://, or FORCE_HTTPS=true), as the CRM always had it. A local try-out
+    | on http:// keeps working. SESSION_SECURE_COOKIE overrides either way.
+    |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE', str_starts_with((string) env('APP_URL'), 'https://') || env('FORCE_HTTPS', false)),
 
     /*
     |--------------------------------------------------------------------------

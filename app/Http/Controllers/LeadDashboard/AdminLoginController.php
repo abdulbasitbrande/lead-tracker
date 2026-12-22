@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\LeadDashboard\LeadAudit;
 use App\Services\LeadDashboard\LeadDashboardAccess;
 use App\Support\SafeRedirect;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -35,6 +36,8 @@ class AdminLoginController extends Controller
         // Check the password without signing in, so someone without Lead Dashboards access is never logged in
         if (! Auth::guard('web')->validate($request->only('email', 'password'))) {
             RateLimiter::hit($key);
+            // For the sign-in log (App\Services\SignInLog); validate() itself raises nothing
+            event(new Failed('web', Auth::guard('web')->getLastAttempted(), ['email' => (string) $request->input('email')]));
 
             return $fail(trans('auth.failed'));
         }
@@ -42,6 +45,7 @@ class AdminLoginController extends Controller
         $user = Auth::guard('web')->getLastAttempted();
         if (! LeadDashboardAccess::canManage($user)) {
             RateLimiter::hit($key);
+            event(new Failed('web', $user, ['email' => (string) $request->input('email')]));
 
             return $fail('This account has no access to Lead Tracker. Ask a Lead Tracker admin to add you.');
         }

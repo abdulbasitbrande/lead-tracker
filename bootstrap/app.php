@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Someone already signed in who opens the sign-in page goes to the dashboards list
         $middleware->redirectUsersTo(fn () => route('lead-dashboards.index'));
 
+        // Sign team members out after 20 minutes without activity (config auth.idle_timeout)
+        $middleware->web(append: [\App\Http\Middleware\LogoutIdleUsers::class]);
+
         $middleware->alias([
             'lead.auth' => \App\Http\Middleware\LeadDashboardAuthenticate::class,
             'lead.cors' => \App\Http\Middleware\LeadIntakeCors::class,

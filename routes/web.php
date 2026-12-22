@@ -18,6 +18,10 @@ use Livewire\Volt\Volt;
 
 Route::redirect('/', '/lead-dashboards')->name('home');
 
+// "Still here": the idle timer (layouts/partials/idle-logout) sends this while a team member uses the mouse or keyboard,
+// so someone working inside one page is not signed out after 20 minutes (LogoutIdleUsers)
+Route::post('/session/active', fn () => response()->noContent())->middleware(['auth', 'throttle:30,1'])->name('session.active');
+
 // The current page token for open tabs (layouts/partials/keep-session-fresh): they fetch it when shown again
 Route::get('/session/token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store, private'))
     ->middleware('throttle:60,1')->name('session.token');
@@ -29,6 +33,8 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('/lead-dashboards/users', 'lead-dashboards.users')->name('lead-dashboards.users');
     // Everything the team did (admins only)
     Volt::route('/lead-dashboards/activity', 'lead-dashboards.activity')->name('lead-dashboards.activity');
+    // Who signed in, and who tried to (admins only)
+    Volt::route('/lead-dashboards/sign-ins', 'lead-dashboards.sign-ins')->name('lead-dashboards.sign-ins');
     // The signed-in person's own name, email and password
     Volt::route('/lead-dashboards/account', 'lead-dashboards.account')->name('profile');
     Volt::route('/lead-dashboards/{leadDashboard}', 'lead-dashboards.show')->whereNumber('leadDashboard')->name('lead-dashboards.show');

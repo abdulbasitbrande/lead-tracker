@@ -126,4 +126,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Idle Sign-out
+    |--------------------------------------------------------------------------
+    |
+    | Minutes without activity (page loads, form posts, mouse or keyboard use)
+    | before a team member is signed out (App\Http\Middleware\LogoutIdleUsers).
+    | 0 turns it off. Clients' own dashboard logins are not affected.
+    |
+    */
+
+    'idle_timeout' => (int) env('AUTH_IDLE_TIMEOUT', 20),
+
 ];

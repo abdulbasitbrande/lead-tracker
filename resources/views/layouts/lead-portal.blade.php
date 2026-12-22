@@ -62,6 +62,8 @@
         @media (max-width: 1023px) { #app-sidebar.lp-open { display: block !important; z-index: 70; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); } }
     </style>
     @include('layouts.partials.keep-session-fresh')
+    {{-- Only for a team member looking at this dashboard ("Open"): working here counts as activity. Clients get no timer. --}}
+    @include('layouts.partials.idle-logout')
 </head>
 
 <body class="font-[Inter] antialiased text-gray-900 bg-white" x-data="{ nav: false }" @keydown.escape.window="nav = false">

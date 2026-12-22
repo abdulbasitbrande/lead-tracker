@@ -1,14 +1,15 @@
 {{-- The team's shell (/lead-dashboards): the same look as the client dashboard shell (layouts/lead-portal) and HUMYN theme
-     (public/css/crm-themes.css), with the team's three pages. On phones the sidebar opens as a drawer. --}}
+     (public/css/crm-themes.css), with the team's pages. On phones the sidebar opens as a drawer. --}}
 @php
     $teamUser = auth('web')->user();
     $teamAdmin = \App\Services\LeadDashboard\LeadDashboardAccess::seesAll($teamUser);
-    $subPage = request()->routeIs('lead-dashboards.users', 'lead-dashboards.activity', 'profile');
+    $subPage = request()->routeIs('lead-dashboards.users', 'lead-dashboards.activity', 'lead-dashboards.sign-ins', 'profile');
     // [route, label, active, icon]
     $menu = array_values(array_filter([
         ['lead-dashboards.index', 'Lead Dashboards', request()->routeIs('lead-dashboards.*') && ! $subPage, 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
         $teamAdmin ? ['lead-dashboards.users', 'Users', request()->routeIs('lead-dashboards.users'), 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'] : null,
         $teamAdmin ? ['lead-dashboards.activity', 'Activity', request()->routeIs('lead-dashboards.activity'), 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'] : null,
+        $teamAdmin ? ['lead-dashboards.sign-ins', 'Sign-ins', request()->routeIs('lead-dashboards.sign-ins'), 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'] : null,
     ]));
 @endphp
 <!DOCTYPE html>
@@ -39,6 +40,7 @@
         @media (max-width: 1023px) { #app-sidebar.lp-open { display: block !important; z-index: 70; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); } }
     </style>
     @include('layouts.partials.keep-session-fresh')
+    @include('layouts.partials.idle-logout')
 </head>
 
 <body class="font-[Inter] antialiased text-gray-900 bg-white" x-data="{ nav: false }" @keydown.escape.window="nav = false">
