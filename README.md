@@ -45,7 +45,7 @@ Open <http://localhost:8000> and sign in with the admin you just created.
 php artisan test
 ```
 
-92 tests, on SQLite in memory. They need no `.env`, no database server and no built assets.
+139 tests, on SQLite in memory. They need no `.env`, no database server and no built assets.
 
 ## Documentation
 

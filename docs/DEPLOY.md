@@ -27,10 +27,12 @@ folder but not Node.js: build anywhere and upload `public/build/` with the rest.
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://leads.example.com
-SESSION_SECURE_COOKIE=true
+# The session cookie is HTTPS-only by itself when APP_URL starts with https://
+# AUTH_IDLE_TIMEOUT=20                    # minutes before an idle team member is signed out
 LOG_LEVEL=warning
 DB_CONNECTION=mysql
 # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+# DB_TIMEZONE=+04:00                      # the default; keep it in step with APP_TIMEZONE
 MAIL_MAILER=smtp
 # MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS
 ```
@@ -128,14 +130,16 @@ quickly.
 
 ## Backups
 
-Everything worth keeping is in the database (leads, logins, history) and in `.env` (the `APP_KEY`). Back up both.
+Everything worth keeping is in the database (leads, logins, history) and in `.env` (the `APP_KEY`). Back up both,
+and `storage/app/public` (team members' photos and the agency's logo and icon).
 Import files are read once and not kept (Livewire holds an upload as a temporary file under `storage/app` and clears old ones itself).
 
 ## Security checklist
 
 - `APP_DEBUG=false`, `APP_ENV=production`.
 - Document root is `public/`.
-- HTTPS, with `SESSION_SECURE_COOKIE=true`.
+- HTTPS, with `APP_URL` starting with `https://` (the session cookie is then HTTPS-only), or `SESSION_SECURE_COOKIE=true`.
+- **Sign-ins** in the sidebar (admins) shows every team sign-in and failed attempt with its IP address; look at it now and then.
 - `.env` readable only by the web server's user.
 - A database user that can only use Lead Tracker's database.
 - The first admin's password is strong; other people are added on the Users page and removed there when they leave.

@@ -49,13 +49,18 @@ Then edit `.env`. Everything Lead Tracker reads:
 | `BRAND_AGENCY_NAME` | `APP_NAME` | The agency's name on the clients' sign-in page |
 | `BRAND_FAVICON` | `favicon.ico` | A file under `public/` or a full URL |
 | `BRAND_LOGO` | empty | Logo on the sign-in pages: a file under `public/` or a full URL |
+| `BRAND_PRIVACY_URL` | empty | Link to your privacy policy (a full URL), shown under the "forgot password" and "new password" forms. Empty: no link |
+| | | An admin can set all four `BRAND_` values in the app instead (**Branding** in the sidebar); what is saved there wins |
 | `DB_CONNECTION` and `DB_*` | `sqlite` | See step 4 |
+| `DB_TIMEZONE` | `+04:00` | MySQL / MariaDB only: the zone the database works in for this app, as the CRM set it. Keep it in step with `APP_TIMEZONE` |
+| `CRM_DB_*` | not set | Only to bring the CRM's lead dashboards over once: see EXTRACTION.md, "Moving the CRM's leads over" |
 | `SESSION_DRIVER` | `database` | Sessions in the `sessions` table |
-| `SESSION_LIFETIME` | `120` | Minutes without activity before someone is signed out |
-| `SESSION_SECURE_COOKIE` | not set | `true` on HTTPS |
+| `SESSION_LIFETIME` | `120` | Minutes before a session ends by itself (clients, and the upper limit for the team) |
+| `AUTH_IDLE_TIMEOUT` | `20` | Minutes without activity before a team member is signed out, as in the CRM. `0` switches it off. Clients are not affected |
+| `SESSION_SECURE_COOKIE` | on when `APP_URL` starts with `https://` or `FORCE_HTTPS=true` | Sends the session cookie over HTTPS only. Set `true` or `false` to decide yourself |
 | `CACHE_STORE` | `database` | Also holds the sign-in and intake rate limits |
 | `QUEUE_CONNECTION` | `database` | Nothing is queued: alerts are sent while the lead is saved. No worker needed |
-| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | `log` | New-lead emails and the team's password reset emails. With `log` no email is sent: alerts still appear in the dashboards, and "Forgot Password?" cannot deliver its link |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | `log` | New-lead emails and the team's password reset emails. The CRM's mail settings work as they are: `MAIL_ENCRYPTION=tls` or `ssl` is read when `MAIL_SCHEME` is not set, and `MAIL_MAILER=sendgrid` with `SENDGRID_API_KEY` is there too. With `log` no email is sent: alerts still appear in the dashboards, and "Forgot Password?" cannot deliver its link |
 | `LEAD_DASHBOARD_DEDUPE_MINUTES` | `30` | The same form submission again within this time is saved once |
 | `LEAD_DASHBOARD_RATE_LIMIT` | `20` | Leads accepted per minute from one IP address to one dashboard |
 | `LOG_CHANNEL`, `LOG_LEVEL` | `stack`, `debug` | Log file: `storage/logs/laravel.log`. Use `LOG_LEVEL=warning` or `error` in production |
@@ -121,7 +126,9 @@ never changes an existing account. Everyone else is added in the app: **Users â†
 
 ## 6. Files the web server must be able to write
 
-`storage/` and `bootstrap/cache/`. On Linux, for a web server running as `www-data`:
+`storage/` and `bootstrap/cache/`. Uploaded pictures (team members' photos, the agency's logo and icon) are kept in
+`storage/app/public` and served by the app itself (`/media/...`), so `php artisan storage:link` is not needed.
+On Linux, for a web server running as `www-data`:
 
 ```bash
 chown -R www-data:www-data storage bootstrap/cache
