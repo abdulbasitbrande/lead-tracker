@@ -1,0 +1,66 @@
+<!-- Lead form: sends to the CRM in the background -->
+<form id="lead-form">
+  <input name="name" placeholder="Full name" required>
+  <input name="phone" type="tel" placeholder="Phone" required>
+  <input name="email" type="email" placeholder="Email">
+  <input name="service" placeholder="Interested in">
+  <textarea name="message" placeholder="Message"></textarea>
+  <!-- Leave empty: catches spam bots -->
+  <input name="_hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <button type="submit">Send</button>
+  <p id="lead-form-message" role="status"></p>
+</form>
+
+<script>
+(function () {
+  var URL = '__INTAKE_URL__';
+  var form = document.getElementById('lead-form');
+  var note = document.getElementById('lead-form-message');
+  var TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+
+  // Remember the ad tags for 90 days, so a visitor who comes back later is still attributed
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('lead_tags') || '{}'); } catch (e) {}
+  if (saved.t && Date.now() - saved.t > 7776000000) { saved = {}; }
+  var query = new URLSearchParams(location.search);
+  if (TAGS.some(function (k) { return query.get(k); })) {
+    saved = { t: Date.now() };
+    TAGS.forEach(function (k) { if (query.get(k)) { saved[k] = query.get(k); } });
+    try { localStorage.setItem('lead_tags', JSON.stringify(saved)); } catch (e) {}
+  }
+
+  function show(text, ok) { note.textContent = text; note.style.color = ok ? '#047857' : '#b91c1c'; }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var button = form.querySelector('[type="submit"]');
+    if (button.disabled) { return; }
+    button.disabled = true;
+    show('Sending…', true);
+
+    var data = {};
+    new FormData(form).forEach(function (value, key) { data[key] = data[key] ? data[key] + ', ' + value : value; });
+    TAGS.forEach(function (k) { if (!data[k] && saved[k]) { data[k] = saved[k]; } });
+    data.landing_page_url = location.href;
+    if (document.referrer && document.referrer.indexOf(location.host) === -1) { data.referrer = document.referrer; }
+
+    fetch(URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok && d.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.ok) {
+          show('Thank you! We will be in touch shortly.', true);
+          form.reset();
+          if (window.dataLayer) { window.dataLayer.push({ event: 'lead_form_submit' }); } // for Google Ads / GTM conversions
+        } else {
+          show(res.d.message || 'Something went wrong. Please try again.', false);
+        }
+      })
+      .catch(function () { show('Could not send. Please check your connection and try again.', false); })
+      .then(function () { button.disabled = false; });
+  });
+})();
+</script>
