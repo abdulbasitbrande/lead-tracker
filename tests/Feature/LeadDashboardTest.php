@@ -145,6 +145,43 @@ class LeadDashboardTest extends TestCase
             ->assertSee("var URL = &#039;" . $dashboard->intakeUrl() . "&#039;", false);
     }
 
+    public function test_the_list_is_searched_by_dashboard_name_login_and_contact_and_filtered_by_state(): void
+    {
+        $this->dashboard('Al Noor Clinic');
+        [$rose, $roseLogin] = $this->dashboard('Desert Rose Real Estate', ['is_active' => false]);
+        $roseLogin->update(['name' => 'Sana Qureshi']);
+        // Another organization's dashboard never shows, whatever is searched
+        $other = Organization::create(['name' => 'Other Agency', 'slug' => 'other-agency']);
+        $hidden = LeadDashboard::create(['org_id' => $other->id, 'name' => 'Rose Garden Spa']);
+        LeadDashboardUser::create(['lead_dashboard_id' => $hidden->id, 'name' => 'Sana Qureshi', 'username' => 'rosegarden', 'password' => 'secret-pass-1']);
+
+        $this->actingAs($this->admin);
+        $list = fn (array $set) => collect($set)->reduce(fn ($c, $v, $k) => $c->set($k, $v), Volt::test('lead-dashboards.index'));
+
+        $list([])->assertSee('Al Noor Clinic')->assertSee('Desert Rose Real Estate')->assertDontSee('Rose Garden Spa');
+        // By name
+        $list(['search' => 'noor'])->assertSee('Al Noor Clinic')->assertDontSee('Desert Rose Real Estate');
+        // By a login's username, and by the contact's name
+        $list(['search' => 'desert.rose'])->assertSee('Desert Rose Real Estate')->assertDontSee('Al Noor Clinic');
+        $list(['search' => 'qureshi'])->assertSee('Desert Rose Real Estate')->assertDontSee('Al Noor Clinic')->assertDontSee('Rose Garden Spa');
+        $list(['search' => 'rose'])->assertSee('Desert Rose Real Estate')->assertDontSee('Rose Garden Spa');
+        $list(['search' => 'nothing-like-this'])->assertDontSee('Al Noor Clinic')->assertDontSee('Desert Rose Real Estate');
+
+        $list(['state' => 'active'])->assertSee('Al Noor Clinic')->assertDontSee('Desert Rose Real Estate');
+        $list(['state' => 'disabled'])->assertSee('Desert Rose Real Estate')->assertDontSee('Al Noor Clinic');
+        $list(['search' => 'rose', 'state' => 'active'])->assertDontSee('Desert Rose Real Estate');
+
+        // The address a search leaves in the browser opens the same result
+        $this->get(route('lead-dashboards.index', ['search' => 'noor']))->assertOk()->assertSee('Al Noor Clinic')->assertDontSee('Desert Rose Real Estate');
+
+        // A member searches only the dashboards given to them
+        $rami = $this->staff('Rami', 'Lead Dashboard Member');
+        $rose->members()->attach($rami->id);
+        $this->actingAs($rami);
+        $list(['search' => 'clinic'])->assertDontSee('Al Noor Clinic');
+        $list(['search' => 'rose'])->assertSee('Desert Rose Real Estate');
+    }
+
     public function test_lead_dashboard_manager_role_runs_lead_dashboards(): void
     {
         // Created by its migration

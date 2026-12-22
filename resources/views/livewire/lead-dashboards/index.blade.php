@@ -193,9 +193,9 @@ new #[Layout('layouts.admin')] class extends Component {
             ])
             ->when($this->search !== '', fn ($q) => $q->where(function ($q) {
                 $term = '%' . $this->search . '%';
+                // By dashboard name, or by one of its logins (username or the person's name)
                 $q->where('name', 'like', $term)
-                    ->orWhereHas('client', fn ($c) => $c->where('company_name', 'like', $term))
-                    ->orWhereHas('users', fn ($u) => $u->where('username', 'like', $term));
+                    ->orWhereHas('users', fn ($u) => $u->where(fn ($w) => $w->where('username', 'like', $term)->orWhere('name', 'like', $term)));
             }))
             ->when($this->state === 'active', fn ($q) => $q->where('is_active', true))
             ->when($this->state === 'disabled', fn ($q) => $q->where('is_active', false))
@@ -254,7 +254,7 @@ new #[Layout('layouts.admin')] class extends Component {
 
     <div class="glass-card !flex-row p-4 mb-6 flex flex-wrap items-center gap-4">
         <div class="flex-1 min-w-[220px]">
-            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search dashboard, client or username…"
+            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search dashboard, contact or username…"
                 class="w-full px-4 py-2 bg-white text-gray-900 border-[var(--glass-border)] border focus:border-blue-500 rounded-xl text-sm focus:ring-0">
         </div>
         <select wire:model.live="state" class="w-[160px] bg-white text-gray-900 border-[var(--glass-border)] border rounded-xl text-sm font-medium px-4 py-2 focus:ring-0 focus:border-blue-500">
