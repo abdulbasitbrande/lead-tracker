@@ -157,7 +157,7 @@ new #[Layout('layouts.lead-portal')] class extends Component {
     </div>
 
     {{-- The one filter row that scopes everything below, as on Reports --}}
-    <div class="glass-card p-3 sm:p-4">
+    <div class="glass-card lp-filtercard p-3 sm:p-4">
         <div class="lp-filters grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             <div><label class="lp-label" for="ov-range">Date range</label>
                 <select id="ov-range" wire:model.live="range" class="lp-input font-semibold">

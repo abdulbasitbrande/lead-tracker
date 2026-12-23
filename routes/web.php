@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\LeadDashboard\ExportController;
 use App\Http\Controllers\LeadDashboard\IntakeController;
 use App\Http\Controllers\LeadDashboard\LoginController;
@@ -29,6 +30,9 @@ Route::get('/session/token', fn () => response()->json(['token' => csrf_token()]
 
 // Uploaded pictures: team members' photos, the agency's logo and icon (MediaController)
 Route::get('/media/{path}', MediaController::class)->where('path', '(avatars|branding)/[A-Za-z0-9._-]+')->name('media');
+
+// Add to Home Screen (AppManifestController): the team's app, and below one per client dashboard
+Route::get('/app.webmanifest', AppManifestController::class)->name('app.manifest');
 
 // --- The agency's team (guard "web"). Each page checks the person's role (LeadDashboardAccess). ---
 Route::middleware(['auth'])->group(function () {
@@ -66,6 +70,7 @@ Route::get('/lead-intake/{token}/thanks', [IntakeController::class, 'thanks'])
 // --- A client's own lead dashboard (guard "lead_dashboard"), separate sign-in per dashboard ---
 Route::prefix('lead-dashboard/{slug}')->where(['slug' => '[a-z0-9\-]+'])->name('lead-portal.')->group(function () {
     Volt::route('/login', 'lead-portal.login')->name('login');
+    Route::get('/app.webmanifest', AppManifestController::class)->name('manifest');
     // A normal form post: some hosts strip cookies from Livewire responses
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:20,1')->name('login.post');
 

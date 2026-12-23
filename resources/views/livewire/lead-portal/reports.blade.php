@@ -152,7 +152,7 @@ new #[Layout('layouts.lead-portal')] class extends Component {
         <a href="{{ $leadsUrl() }}" wire:navigate class="lp-btn lp-btn-light self-start lg:self-auto">See these leads on the sheet</a>
     </div>
 
-    <div class="glass-card p-3 sm:p-4">
+    <div class="glass-card lp-filtercard p-3 sm:p-4">
         <div class="lp-filters grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             <div><label class="lp-label" for="rp-range">Date range</label>
                 <select id="rp-range" wire:model.live="range" class="lp-input font-semibold">
@@ -344,11 +344,12 @@ new #[Layout('layouts.lead-portal')] class extends Component {
             <div class="space-y-3">
                 @foreach ($report['funnel'] as $i => $stage)
                     @php $prevStage = $i ? $report['funnel'][$i - 1]['value'] : null; @endphp
-                    <div class="grid grid-cols-[110px_1fr] items-center gap-3">
+                    {{-- Phones: the step's name above its bar, and the figures wrap under the bar when they do not fit beside it --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-[110px_1fr] items-center gap-1 sm:gap-3">
                         <span class="text-sm font-semibold text-[#2A3547]">{{ $stage['label'] }}</span>
-                        <div class="flex items-center gap-3 min-w-0">
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 min-w-0">
                             <div class="h-7 rounded-r-[4px] shrink-0" style="width: {{ max(0.5, $stage['value'] / $funnelTop * 75) }}%; background: {{ $funnelColours[$i] }}" title="{{ $stage['label'] }}: {{ $stage['value'] }}"></div>
-                            <span class="text-sm whitespace-nowrap rp-num"><strong>{{ number_format($stage['value']) }}</strong>
+                            <span class="text-sm sm:whitespace-nowrap rp-num"><strong>{{ number_format($stage['value']) }}</strong>
                                 @if ($i)<span class="text-[#7C8FAC] text-xs">{{ $k['total'] ? round($stage['value'] / $k['total'] * 100, 1) : 0 }}% of leads{{ $prevStage ? ' · ' . round($stage['value'] / $prevStage * 100) . '% of ' . $report['funnel'][$i - 1]['label'] : '' }}</span>@endif
                             </span>
                         </div>

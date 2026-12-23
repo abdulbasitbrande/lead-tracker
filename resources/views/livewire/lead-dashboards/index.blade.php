@@ -266,7 +266,8 @@ new #[Layout('layouts.admin')] class extends Component {
 
     <div class="glass-card relative z-0">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            {{-- app-cards: on phones each row is a card, its cells labelled by data-label (resources/css/app.css) --}}
+            <table class="app-cards w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-[var(--glass-border)] bg-black/[0.01]">
                         @foreach (['Dashboard', 'Leads', 'This month', 'Converted', 'Last lead', 'Status', ''] as $heading)
@@ -289,16 +290,16 @@ new #[Layout('layouts.admin')] class extends Component {
                                     · {{ count($dashboard->landing_pages ?? []) }} {{ str('landing page')->plural(count($dashboard->landing_pages ?? [])) }}
                                 </p>
                             </td>
-                            <td class="px-5 py-4 font-bold text-gray-900 whitespace-nowrap">
+                            <td data-label="Leads" class="px-5 py-4 font-bold text-gray-900 whitespace-nowrap">
                                 {{ number_format($dashboard->leads_count) }}
                                 @if ($dashboard->unseen_leads_count > 0)
                                     <span class="ml-1 text-[10px] font-bold text-white bg-rose-500 rounded px-1.5 py-0.5" title="Not opened by the client yet">{{ $dashboard->unseen_leads_count }} unseen</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-4 text-gray-700">{{ number_format($dashboard->month_leads_count) }}</td>
-                            <td class="px-5 py-4 text-emerald-600 font-semibold">{{ number_format($dashboard->won_leads_count) }}</td>
-                            <td class="px-5 py-4 text-sm text-[var(--text-secondary)] whitespace-nowrap">{{ $dashboard->last_lead_at?->diffForHumans() ?? 'None yet' }}</td>
-                            <td class="px-5 py-4">
+                            <td data-label="This month" class="px-5 py-4 text-gray-700">{{ number_format($dashboard->month_leads_count) }}</td>
+                            <td data-label="Converted" class="px-5 py-4 text-emerald-600 font-semibold">{{ number_format($dashboard->won_leads_count) }}</td>
+                            <td data-label="Last lead" data-span="2" class="px-5 py-4 text-sm text-[var(--text-secondary)] whitespace-nowrap">{{ $dashboard->last_lead_at?->diffForHumans() ?? 'None yet' }}</td>
+                            <td data-label="Status" class="px-5 py-4">
                                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border {{ $dashboard->is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-500 border-gray-200' }}">{{ $dashboard->is_active ? 'Active' : 'Disabled' }}</span>
                             </td>
                             <td class="px-5 py-4 text-right whitespace-nowrap">

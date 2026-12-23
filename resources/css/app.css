@@ -429,3 +429,500 @@ a, button, input, select, textarea, .task-card, .sidebar-link, [role="button"] {
 	text-transform: uppercase !important;
 	opacity: 1 !important;
 }
+
+/* ==========================================================================
+   Phone app shell (under 1024px, where the sidebar is hidden)
+   The top bar and a bar of tabs along the bottom stay put, "More" and a lead's details slide up as sheets, and
+   everything keeps clear of the notch and the home bar (viewport-fit=cover, layouts/partials/app-meta).
+   Markup: layouts/lead-portal, layouts/admin, components/app-tabbar.
+   ========================================================================== */
+:root {
+	--app-tabbar-h: 60px;
+	--app-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#app-tabbar, .app-backdrop, .app-sheet {
+	display: none;
+}
+
+@media (max-width: 1023px) {
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
+	body {
+		-webkit-tap-highlight-color: transparent;
+	}
+	body.app-lock {
+		overflow: hidden;
+	}
+
+	/* Top bar: the product mark, the client's name, the bell and the account */
+	#app-topbar {
+		height: calc(52px + env(safe-area-inset-top));
+		padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+		z-index: 40;
+	}
+	#app-topbar .app-topbar-mark {
+		display: flex;
+		flex: none;
+		border-radius: 8px;
+	}
+	#app-topbar .app-topbar-mark svg {
+		width: 28px;
+		height: 28px;
+	}
+	#app-topbar .app-topbar-mark:active {
+		transform: scale(0.94);
+	}
+	#app-topbar .h-10.w-10 {
+		width: 36px;
+		height: 36px;
+	}
+
+	/* The page ends above the tabs */
+	#app-body {
+		padding-bottom: calc(var(--app-tabbar-h) + env(safe-area-inset-bottom));
+	}
+	/* The client pages take the layout's padding (p-4); the team's pages bring their own */
+	#app-main.p-4 {
+		padding-left: max(16px, env(safe-area-inset-left));
+		padding-right: max(16px, env(safe-area-inset-right));
+	}
+	#app-main h1 {
+		font-size: 1.5rem;
+		line-height: 2rem;
+		letter-spacing: -0.02em;
+	}
+	#app-main h1 + p {
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		margin-top: 0.125rem;
+	}
+
+	/* Tabs */
+	#app-tabbar {
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 45;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		height: calc(var(--app-tabbar-h) + env(safe-area-inset-bottom));
+		padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+		background: #fff;
+		border-top: 1px solid var(--h-line, #E7E7EB);
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+	.app-tab {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		min-width: 0;
+		color: var(--h-text-3, #66616F);
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 14px;
+		letter-spacing: 0.01em;
+	}
+	.app-tab-icon {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 56px;
+		height: 30px;
+		border-radius: 999px;
+		transition: background-color 200ms ease, transform 260ms var(--app-ease);
+	}
+	.app-tab svg {
+		width: 22px;
+		height: 22px;
+		stroke-width: 1.8;
+	}
+	.app-tab-label {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.app-tab.is-active {
+		color: var(--h-purple-deep, #5420A3);
+	}
+	.app-tab.is-active .app-tab-icon {
+		background: var(--h-purple-tint-2, #E9DCFA);
+	}
+	.app-tab.is-active svg {
+		stroke-width: 2.1;
+	}
+	.app-tab:active .app-tab-icon {
+		transform: scale(0.9);
+		background: var(--h-purple-tint, #F3ECFC);
+	}
+	.app-tab:focus-visible {
+		outline: none;
+	}
+	.app-tab:focus-visible .app-tab-icon {
+		box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--h-purple, #7835D5);
+	}
+	/* New leads: the logo's orange dot */
+	.app-tab-badge {
+		position: absolute;
+		top: -3px;
+		left: calc(50% + 5px);
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		border-radius: 999px;
+		background: #FF9A5C;
+		color: #1A1D23;
+		font-size: 10.5px;
+		font-weight: 700;
+		line-height: 18px;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+		box-shadow: 0 0 0 2px #fff;
+	}
+
+	/* Sheets: "More", a lead's details */
+	.app-backdrop {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 80;
+		background: rgba(11, 10, 18, 0.48);
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 220ms ease, visibility 0s linear 220ms;
+	}
+	.app-backdrop.is-open {
+		opacity: 1;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+	.app-sheet {
+		display: flex;
+		flex-direction: column;
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 81;
+		width: 100%;
+		max-width: 560px;
+		max-height: min(90vh, 90dvh);
+		margin: 0 auto;
+		padding-bottom: env(safe-area-inset-bottom);
+		background: #fff;
+		border-radius: 20px 20px 0 0;
+		box-shadow: 0 -16px 48px -12px rgba(11, 10, 18, 0.28);
+		transform: translateY(105%);
+		visibility: hidden;
+		transition: transform 340ms var(--app-ease), visibility 0s linear 340ms;
+	}
+	.app-sheet.is-open {
+		transform: none;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+	/* The page-wide "transition: all" on links and controls would also ease their inherited visibility: for the first
+	   frame of an opening sheet they would still count as hidden and could not take the focus */
+	.app-sheet :is(a, button, input, select, textarea) {
+		transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+	}
+	.app-sheet-grip {
+		flex: none;
+		padding: 8px 16px 6px;
+		touch-action: none;
+	}
+	.app-sheet-handle {
+		display: block;
+		width: 36px;
+		height: 4px;
+		margin: 0 auto;
+		border-radius: 999px;
+		background: var(--h-line-strong, #D6D6DC);
+	}
+	.app-sheet-body {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		-webkit-overflow-scrolling: touch;
+		padding: 4px 12px 12px;
+	}
+	.app-sheet-who {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 8px 8px 14px;
+	}
+	.app-avatar {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 999px;
+		overflow: hidden;
+		background: var(--h-purple-tint, #F3ECFC);
+		color: var(--h-purple-deep, #5420A3);
+		font-size: 14px;
+		font-weight: 700;
+	}
+	.app-avatar img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.app-list {
+		border-top: 1px solid var(--h-line, #E7E7EB);
+		padding: 6px 0;
+	}
+	.app-row {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		width: 100%;
+		min-height: 52px;
+		padding: 0 8px;
+		border-radius: 12px;
+		color: var(--h-text, #0B0A12);
+		font-size: 16px;
+		font-weight: 500;
+	}
+	.app-row:active {
+		background: var(--h-purple-tint, #F3ECFC);
+	}
+	.app-row.is-active {
+		color: var(--h-purple-deep, #5420A3);
+		font-weight: 600;
+	}
+	.app-row-icon {
+		flex: none;
+		width: 22px;
+		height: 22px;
+		stroke-width: 1.8;
+		color: var(--h-text-3, #66616F);
+	}
+	.app-row.is-active .app-row-icon {
+		color: inherit;
+	}
+	.app-row-chevron {
+		flex: none;
+		width: 18px;
+		height: 18px;
+		stroke-width: 2;
+		color: var(--h-text-5, #B5B0BC);
+	}
+	.app-row-danger, .app-row-danger .app-row-icon {
+		color: #C4232F;
+	}
+	.app-row-danger:active {
+		background: #FDECEE;
+	}
+
+	/* Fingers, not pointers: buttons answer a press, and the page's own controls are tall enough to hit */
+	.lp-btn:active {
+		transform: scale(0.97);
+	}
+	.lp-btn {
+		min-height: 40px;
+	}
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+	.app-sheet, .app-backdrop, .app-tab-icon {
+		transition: none;
+	}
+}
+
+/* Phone app shell, continued: what floats above the tabs */
+@media (max-width: 1023px) {
+	.app-fab {
+		position: fixed;
+		right: max(16px, env(safe-area-inset-right));
+		bottom: calc(var(--app-tabbar-h) + env(safe-area-inset-bottom) + 16px);
+		z-index: 44;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 52px;
+		padding: 0 20px 0 16px;
+		border-radius: 16px;
+		background: var(--h-purple, #7835D5);
+		color: #fff;
+		font-size: 15px;
+		font-weight: 600;
+		box-shadow: 0 10px 24px -8px rgba(84, 32, 163, 0.55), 0 2px 6px rgba(11, 10, 18, 0.12);
+	}
+	.app-fab svg {
+		width: 20px;
+		height: 20px;
+	}
+	.app-fab:active {
+		transform: scale(0.96);
+		background: var(--h-purple-deep, #5420A3);
+	}
+}
+
+/* Phones (under 768px): filters and quick views are strips of chips that scroll sideways, in place of a grid of
+   boxes that filled the first screen. Markup stays as it is: .lp-filters > div > label.lp-label + .lp-input */
+@media (max-width: 767px) {
+	.lp-filtercard {
+		padding: 0 !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		background: transparent !important;
+		box-shadow: none !important;
+	}
+	.lp-strip, .lp-filters {
+		display: flex !important;
+		flex-wrap: nowrap !important;
+		gap: 8px;
+		margin: 0 -16px;
+		padding: 3px 16px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+	.lp-strip::-webkit-scrollbar, .lp-filters::-webkit-scrollbar {
+		display: none;
+	}
+	.lp-strip > * {
+		flex: none;
+	}
+	html[data-theme="humyn"] .lp-strip :is(.lp-btn, select.lp-input) {
+		height: 40px;
+		border-radius: 999px !important;
+	}
+
+	.lp-filters > div {
+		display: flex;
+		flex: none;
+		align-items: center;
+		height: 40px;
+		padding-left: 14px;
+		border: 1px solid var(--h-line-strong, #D6D6DC);
+		border-radius: 999px;
+		background: var(--h-card, #fff);
+	}
+	.lp-filters > div:focus-within {
+		border-color: var(--h-purple, #7835D5);
+		box-shadow: 0 0 0 3px var(--h-purple-ring, rgba(120, 53, 213, 0.28));
+	}
+	/* A filter that is narrowing the page */
+	.lp-filters > div:has(select option:not([value=""]):checked) {
+		border-color: var(--h-purple-line, #D8C3F5);
+		background: var(--h-purple-tint, #F3ECFC);
+	}
+	/* From and To only with "Custom dates" */
+	.lp-filters > div:has(> input[type="date"]) {
+		display: none;
+	}
+	.lp-filters:has(select[id$="-range"] option[value="custom"]:checked) > div:has(> input[type="date"]) {
+		display: flex;
+	}
+	.lp-filters .lp-label {
+		flex: none;
+		margin: 0;
+		overflow: visible;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 38px;
+		letter-spacing: 0;
+		text-transform: none;
+		color: var(--h-text-3, #66616F);
+	}
+	html[data-theme="humyn"] .lp-filters .lp-input.lp-input {
+		width: auto;
+		max-width: 56vw;
+		height: 38px;
+		padding-left: 6px !important;
+		border: 0 !important;
+		border-radius: 999px !important;
+		background-color: transparent !important;
+		box-shadow: none !important;
+		font-weight: 600;
+		field-sizing: content;
+	}
+	html[data-theme="humyn"] .lp-filters input.lp-input.lp-input {
+		padding-right: 12px !important;
+	}
+}
+
+/* Phones: a table marked app-cards shows each row as a card (no sideways scrolling). The first cell is the title,
+   the last the row's actions, and the cells between carry their column name in data-label. */
+@media (max-width: 767px) {
+	table.app-cards thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	table.app-cards, table.app-cards tbody {
+		display: block;
+	}
+	table.app-cards tr {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12px;
+		padding: 16px;
+	}
+	table.app-cards td {
+		display: block;
+		min-width: 0;
+		padding: 0;
+		text-align: left;
+	}
+	table.app-cards td:first-child, table.app-cards td:last-child {
+		grid-column: 1 / -1;
+	}
+	table.app-cards td[data-span="2"] {
+		grid-column: span 2;
+	}
+	table.app-cards td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		margin-bottom: 3px;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 14px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--h-text-4, #736E7C);
+	}
+	table.app-cards td:last-child:not(:first-child) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 24px;
+		padding-top: 6px;
+		border-top: 1px solid var(--h-line, #E7E7EB);
+		white-space: normal;
+	}
+	table.app-cards td:last-child:not(:first-child) :is(a, button) {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		margin: 0;
+		font-size: 14px;
+	}
+	table.app-cards td:last-child form {
+		display: inline-flex;
+	}
+}
+@media (max-width: 767px) {
+	table.app-cards td:first-child .font-semibold {
+		font-size: 16px;
+		line-height: 22px;
+	}
+}
