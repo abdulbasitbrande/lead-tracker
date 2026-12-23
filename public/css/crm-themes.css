@@ -215,6 +215,11 @@ html[data-theme="humyn"] #app-sidebar a:hover svg {
     color: var(--h-on-ink) !important;
 }
 
+/* The logo's wordmark (x-useo-logo) stays the brand link's colour, not a menu icon's */
+html[data-theme="humyn"] #app-sidebar a svg.useo-wordmark {
+    color: inherit !important;
+}
+
 html[data-theme="humyn"] #app-sidebar a.sidebar-link-active {
     background: linear-gradient(90deg, var(--h-purple) 0%, #A345E8 100%) !important;
     color: #FFFFFF !important;

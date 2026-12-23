@@ -389,6 +389,23 @@ a, button, input, select, textarea, .task-card, .sidebar-link, [role="button"] {
 	color: #1A1D23 !important;
 }
 
+/* The logo in the brand link (x-useo-logo) is not a menu icon: it keeps its own size, and its wordmark the
+   colour of the text around it */
+#app-sidebar a svg.useo-mark {
+	width: 32px !important;
+	height: 32px !important;
+}
+
+#app-sidebar a svg.useo-wordmark {
+	width: 136px !important;
+	max-width: 100%;
+	height: auto !important;
+}
+
+#app-sidebar a svg.useo-wordmark, #app-sidebar a:hover svg.useo-wordmark {
+	color: inherit !important;
+}
+
 #app-sidebar h3, #app-sidebar h5, .azra-sidebar .sidebar-header {
 	font-size: 10px !important;
 	font-weight: 500 !important;

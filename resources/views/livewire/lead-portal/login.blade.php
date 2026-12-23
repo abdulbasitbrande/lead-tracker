@@ -43,7 +43,13 @@ new #[Layout('layouts.guest')] class extends Component {
         <div class="max-w-md w-full mx-auto space-y-8">
             <div>
                 <x-application-logo on-dark class="w-auto h-20" />
-                <p class="mt-8 text-[11px] font-semibold text-[#6B7280] uppercase tracking-[0.06em]">USEO Lead Tracker <span class="normal-case tracking-normal font-medium text-[10px] text-[#9CA3AF]">(Powered by Humyn)</span></p>
+                {{-- Under an agency's own logo the product is named in words; the USEO Lead Tracker logo says it itself --}}
+                @if (\App\Support\Branding::logoUrl())
+                    <p class="mt-8 text-[11px] font-semibold text-[#6B7280] uppercase tracking-[0.06em]">USEO Lead Tracker <span class="normal-case tracking-normal font-medium text-[10px] text-[#9CA3AF]">(Powered by Humyn)</span></p>
+                @else
+                    <p class="mt-2.5 font-medium text-[11px] text-[#9CA3AF]">Powered by Humyn</p>
+                    <p class="mt-8 text-[11px] font-semibold text-[#6B7280] uppercase tracking-[0.06em]">Client sign-in</p>
+                @endif
                 <h2 class="mt-1 text-2xl font-black text-[#1A1D23] tracking-tight">{{ $dashboard?->name }}</h2>
                 <p class="mt-2 text-xs text-[#6B7280] font-medium tracking-wide">
                     Sign in with the username and password from {{ \App\Support\Branding::title() }} to see and update your leads.

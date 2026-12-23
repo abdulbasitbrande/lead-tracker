@@ -103,6 +103,15 @@ class Branding
             return null;
         }
 
-        return preg_match('#^https?://#i', $value) ? $value : asset(ltrim($value, '/'));
+        if (preg_match('#^https?://#i', $value)) {
+            return $value;
+        }
+
+        // The file's change time goes in the address: browsers and the host's CDN keep icons for a week, and
+        // would go on showing the old one after it is replaced
+        $path = ltrim($value, '/');
+        $file = public_path($path);
+
+        return asset($path) . (! str_contains($path, '?') && is_file($file) ? '?v=' . filemtime($file) : '');
     }
 }

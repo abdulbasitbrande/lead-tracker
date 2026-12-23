@@ -48,10 +48,11 @@
     <div id="app-shell" class="min-h-screen flex bg-white">
         <div id="app-sidebar" :class="{ 'lp-open': nav }" class="hidden lg:block w-[220px] h-screen fixed left-0 top-0 border-r border-[#E8EAED] bg-white z-50 overflow-y-auto custom-scrollbar">
             <div class="h-[56px] px-4 flex items-center justify-between border-b border-[#E8EAED]">
-                <a href="{{ route('lead-dashboards.index') }}" wire:navigate class="min-w-0">
-                    <span class="block leading-tight">
-                        <span class="block text-[19px] font-extrabold tracking-tight text-[#1A1D23] truncate">USEO Lead Tracker</span>
-                        <span class="block text-[12px] font-medium text-[#1A1D23] opacity-60 mt-0.5">Powered by Humyn</span>
+                <a href="{{ route('lead-dashboards.index') }}" wire:navigate class="min-w-0 flex items-center gap-2.5" aria-label="USEO Lead Tracker, powered by Humyn">
+                    <x-useo-logo part="mark" class="w-8 h-8 flex-shrink-0" aria-hidden="true" />
+                    <span class="block min-w-0">
+                        <x-useo-logo part="wordmark" class="block w-[136px] max-w-full h-auto" aria-hidden="true" />
+                        <span class="block text-[11px] leading-none font-medium opacity-60 mt-1.5 whitespace-nowrap">Powered by Humyn</span>
                     </span>
                 </a>
                 <button type="button" @click="nav = false" class="lg:hidden text-[#9CA3AF] hover:text-white p-1" aria-label="Close menu">
