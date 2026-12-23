@@ -153,7 +153,7 @@ new #[Layout('layouts.lead-portal')] class extends Component {
     </div>
 
     <div class="glass-card p-3 sm:p-4">
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">
+        <div class="lp-filters grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             <div><label class="lp-label" for="rp-range">Date range</label>
                 <select id="rp-range" wire:model.live="range" class="lp-input font-semibold">
                     @foreach (LeadDateRange::PRESETS as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach

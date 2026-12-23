@@ -75,7 +75,8 @@ html[data-theme="humyn"] {
     --h-text: #0B0A12;
     --h-text-2: #3D3947;
     --h-text-3: #66616F;
-    --h-text-4: #8B8694;
+    /* 4.9:1 on white: the small grey text (labels, hints, timestamps) was 3.5:1 */
+    --h-text-4: #736E7C;
     --h-text-5: #B5B0BC;
 
     --h-on-ink: #F5F3F0;
@@ -194,7 +195,7 @@ html[data-theme="humyn"] #app-sidebar > div:first-child {
 }
 
 html[data-theme="humyn"] #app-sidebar :is(h3, h5) {
-    color: var(--h-on-ink-faint) !important;
+    color: var(--h-on-ink-muted) !important;
 }
 
 html[data-theme="humyn"] #app-sidebar a {
