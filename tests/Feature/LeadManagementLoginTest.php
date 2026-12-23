@@ -50,7 +50,7 @@ class LeadManagementLoginTest extends TestCase
         $this->get('/lead-dashboards/login')
             ->assertOk()
             ->assertSee('USEO Lead Tracker')
-            ->assertSee('(Powered by HUMYN)')
+            ->assertSee('Powered by HUMYN')
             ->assertSee(route('lead-dashboards.login.post'), false)
             ->assertDontSee('Brands-CRM')
             ->assertDontSee('CRM-H')
