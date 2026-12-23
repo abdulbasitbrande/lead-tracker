@@ -621,11 +621,12 @@ new #[Layout('layouts.admin')] class extends Component {
         </div>
     @endif
 
-    <div class="flex gap-1 mb-6 overflow-x-auto border-b border-[var(--glass-border)]">
+    {{-- The strip scrolls sideways on phones; the 1px overlap sits on the inner row so it adds no vertical scrollbar --}}
+    <div class="mb-6 border-b border-[var(--glass-border)]"><div class="flex gap-1 overflow-x-auto overflow-y-hidden -mb-px [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Dashboard sections">
         @foreach (['connect' => 'Connect landing pages', 'logins' => 'Client logins', 'settings' => 'Settings', 'import' => 'Import', 'leads' => 'Recent leads', 'activity' => 'Activity'] as $key => $title)
-            <button wire:click="$set('tab', '{{ $key }}')" class="px-4 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px transition {{ $tab === $key ? 'border-[var(--accent-color)] text-[var(--accent-color)]' : 'border-transparent text-[var(--text-secondary)] hover:text-gray-900' }}">{{ $title }}</button>
+            <button wire:click="$set('tab', '{{ $key }}')" role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" class="px-4 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition {{ $tab === $key ? 'border-[var(--accent-color)] text-[var(--accent-color)]' : 'border-transparent text-[var(--text-secondary)] hover:text-gray-900' }}">{{ $title }}</button>
         @endforeach
-    </div>
+    </div></div>
 
     @if ($tab === 'connect')
         <div class="space-y-6 max-w-4xl" x-data="{ copy(text, el) { navigator.clipboard.writeText(text); const t = el.textContent; el.textContent = 'Copied'; setTimeout(() => el.textContent = t, 1500) } }">

@@ -28,12 +28,75 @@
 	[type='search'],
 	textarea,
 	select {
-		@apply bg-white border border-[var(--glass-border)] text-gray-900 rounded-xl py-2 px-4 focus:border-blue-500 focus:ring-0 appearance-none shadow-sm transition-colors !important;
+		@apply bg-white border border-[var(--glass-border)] text-gray-900 rounded-xl py-2 px-3 focus:border-blue-500 focus:ring-0 appearance-none shadow-sm transition-colors !important;
+	}
+
+	/* One control size, level with the buttons beside it: 13px text, 38px tall. (The forms plugin's 16px
+	   made dates and long options overflow their boxes.) Not !important, so text-sm / !text-xs still apply. */
+	[type='text'],
+	[type='email'],
+	[type='url'],
+	[type='password'],
+	[type='number'],
+	[type='date'],
+	[type='search'],
+	[type='tel'],
+	[type='datetime-local'],
+	textarea,
+	select {
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
+	}
+
+	/* The rule above sets every side's padding, which took away the room the forms plugin leaves for the
+	   arrow: the text ran under it. */
+	select:not([multiple]):not([size]) {
+		padding-right: 2.125rem !important;
+		background-position: right 0.625rem center !important;
+		background-size: 1rem 1rem !important;
+		text-overflow: ellipsis;
 	}
 
 	/* Style fixes for date picker icon */
 	[type='date']::-webkit-calendar-picker-indicator {
 		filter: none !important;
+		margin-left: 0.25rem;
+		padding: 0;
+		cursor: pointer;
+		opacity: 0.6;
+	}
+
+	[type='date']::-webkit-calendar-picker-indicator:hover {
+		opacity: 1;
+	}
+
+	/* iOS zooms the page when a focused field's text is under 16px */
+	@supports (-webkit-touch-callout: none) {
+		[type='text'],
+		[type='email'],
+		[type='url'],
+		[type='password'],
+		[type='number'],
+		[type='date'],
+		[type='search'],
+		[type='tel'],
+		[type='datetime-local'],
+		textarea,
+		select {
+			font-size: 16px;
+		}
+	}
+
+	/* Keyboard focus in the theme's colour instead of the browser's */
+	:where(a, button, summary, [role='button'], [tabindex]):focus-visible {
+		outline: 2px solid var(--accent-color, #4F46E5);
+		outline-offset: 2px;
+	}
+
+	[type='checkbox']:focus-visible,
+	[type='radio']:focus-visible {
+		outline: 2px solid var(--accent-color, #4F46E5);
+		outline-offset: 2px;
 	}
 }
 
@@ -118,12 +181,20 @@ body.login-body {
 	border-radius: 0.75rem; /* Modernize uses slightly tighter corners (12px) */
 	position: relative;
 	overflow: hidden;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.glass-card:hover {
+/* Only cards that are links lift on hover. Panels that hold filters, tables and forms stay put: a whole
+   sheet jumping under the pointer made its cells harder to click. */
+:is(a, button).glass-card:hover {
 	box-shadow: var(--glass-shadow-hover);
-	transform: translateY(-4px);
+	transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:is(a, button).glass-card:hover {
+		transform: none;
+	}
 }
 
 .glass-panel {

@@ -158,7 +158,7 @@ new #[Layout('layouts.lead-portal')] class extends Component {
 
     {{-- The one filter row that scopes everything below, as on Reports --}}
     <div class="glass-card p-3 sm:p-4">
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">
+        <div class="lp-filters grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             <div><label class="lp-label" for="ov-range">Date range</label>
                 <select id="ov-range" wire:model.live="range" class="lp-input font-semibold">
                     @foreach (LeadDateRange::PRESETS as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
@@ -196,7 +196,7 @@ new #[Layout('layouts.lead-portal')] class extends Component {
         ] as [$label, $value, $change, $sub, $filter, $sparkKey, $colour])
             <a href="{{ $leadsUrl([...$filter, 'from' => $from, 'to' => $to]) }}" wire:navigate
                class="glass-card p-4 flex flex-col hover:border-[#5D87FF] hover:shadow-md transition group">
-                <p class="flex items-start gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7C8FAC] leading-snug min-h-[28px]">
+                <p class="flex items-start gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7C8FAC] leading-4 min-h-[32px]">
                     <span class="w-2 h-2 rounded-full mt-[3px] shrink-0" style="background: {{ $colour }}"></span>{{ $label }}
                 </p>
                 <div class="flex items-baseline gap-2 mt-2">

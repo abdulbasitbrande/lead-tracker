@@ -15,6 +15,8 @@
         'Lead Tracker' => [
             ['lead-portal.home', [], 'Overview', request()->routeIs('lead-portal.home'), 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z', null],
             ['lead-portal.leads.index', [], 'All Leads', request()->routeIs('lead-portal.leads.*'), 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z', $newCount],
+            ['lead-portal.tasks', [], 'Tasks', request()->routeIs('lead-portal.tasks'), 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', null],
+            ['lead-portal.reports', [], 'Reports', request()->routeIs('lead-portal.reports'), 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', null],
             ['lead-portal.activity', [], 'Activity', request()->routeIs('lead-portal.activity'), 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', null],
         ],
         'Settings' => array_values(array_filter([
@@ -53,8 +55,13 @@
         /* The CRM styles text/email/… inputs globally (app.css, crm-themes.css) but not tel or datetime-local */
         input.lp-input:is([type='tel'], [type='datetime-local']) { background: var(--glass-bg, #fff); border: 1px solid var(--h-line-strong, #E8EAED); border-radius: .75rem; padding: .5rem 1rem; color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
         input.lp-input:is([type='tel'], [type='datetime-local']):focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 3px var(--h-purple-ring, rgba(79, 70, 229, .2)); }
-        :where(.lp-label) { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: .375rem; }
-        .lp-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: .75rem; font-size: .8125rem; font-weight: 700; padding: .55rem 1.1rem; white-space: nowrap; }
+        :where(.lp-label) { display: block; font-size: 11px; font-weight: 600; letter-spacing: .04em; line-height: 1rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: .375rem; }
+        /* Filter rows: a label that still wraps must not push its control out of line with its neighbours */
+        .lp-filters { display: grid; gap: .5rem; align-items: end; }
+        .lp-filters > div { min-width: 0; }
+        .lp-filters .lp-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lp-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid transparent; border-radius: .75rem; font-size: .8125rem; line-height: 1.25rem; font-weight: 600; padding: .5rem 1rem; white-space: nowrap; }
+        .lp-btn:disabled, .lp-btn[disabled] { opacity: .55; cursor: not-allowed; }
         .lp-btn-primary { background: var(--accent-color); color: #fff; } .lp-btn-primary:hover { background: var(--accent-hover); }
         .lp-btn-light { background: var(--glass-bg, #fff); color: var(--text-primary); border: 1px solid var(--glass-border); } .lp-btn-light:hover { border-color: var(--accent-color); color: var(--accent-color); }
         :where(.lp-scroll)::-webkit-scrollbar { height: 4px; width: 4px; } :where(.lp-scroll)::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
@@ -78,7 +85,7 @@
                         <span class="block text-[12px] font-medium text-[#1A1D23] opacity-60 mt-0.5">Powered by Humyn</span>
                     </span>
                 </a>
-                <button type="button" @click="nav = false" class="lg:hidden text-[#9CA3AF] hover:text-white p-1" aria-label="Close menu">
+                <button type="button" @click="nav = false" class="lg:hidden w-9 h-9 -mr-1 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-white hover:bg-white/10" aria-label="Close menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>

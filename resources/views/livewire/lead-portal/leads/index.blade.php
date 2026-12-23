@@ -361,6 +361,8 @@ new #[Layout('layouts.lead-portal')] class extends Component {
         default => '',
     };
     $canAssign = $me->canAssignLeads();
+    // Filter labels: the sheet's heading without its bracketed hint, so each stays on one line (the full heading is the tooltip)
+    $short = fn (string $heading) => trim(preg_replace('/\s*\((Yes No|Sales Person)\)$/i', '', $heading));
 @endphp
 
 <div class="space-y-4">
@@ -373,7 +375,7 @@ new #[Layout('layouts.lead-portal')] class extends Component {
         .ld-sheet tr:hover td { background: #FAFBFF; }
         .ld-sheet tr.ld-picked td { background: #EEF3FF; }
         .ld-sheet tr.ld-new td { background: #FFFBEB; }
-        .ld-wrap .ld-sheet .ld-cell { width: 100%; min-width: 0; border: 1px solid transparent !important; border-radius: 6px !important; padding: 6px 7px !important; box-shadow: none !important; background-color: transparent !important; font-size: 13px; color: #2A3547; }
+        .ld-wrap .ld-sheet .ld-cell { width: 100%; min-width: 0; border: 1px solid transparent !important; border-radius: 6px !important; padding: 6px 7px !important; box-shadow: none !important; background-color: transparent !important; font-size: 13px; color: #2A3547; text-overflow: ellipsis; }
         .ld-wrap .ld-sheet select.ld-cell { padding-right: 24px !important; background-position: right 4px center !important; background-size: 16px !important; cursor: pointer; font-weight: 600; }
         .ld-wrap .ld-sheet .ld-cell:hover { border-color: #DFE5EF !important; background-color: #fff !important; }
         .ld-wrap .ld-sheet .ld-cell:focus { border-color: #5D87FF !important; background-color: #fff !important; box-shadow: 0 0 0 2px rgba(93, 135, 255, .15) !important; outline: none; }
@@ -450,7 +452,7 @@ new #[Layout('layouts.lead-portal')] class extends Component {
         </div>
 
         {{-- Date range and the main filters, always in view --}}
-        <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-2">
+        <div class="lp-filters grid-cols-2 md:grid-cols-4 2xl:grid-cols-8">
             <div><label class="lp-label" for="ld-range">Date range</label>
                 <select id="ld-range" wire:model.live="range" class="lp-input font-semibold">
                     <option value="">Any date</option>
@@ -459,22 +461,22 @@ new #[Layout('layouts.lead-portal')] class extends Component {
                 </select></div>
             <div><label class="lp-label" for="ld-from">From</label><input id="ld-from" wire:model.live="from" type="date" class="lp-input"></div>
             <div><label class="lp-label" for="ld-to">To</label><input id="ld-to" wire:model.live="to" type="date" class="lp-input"></div>
-            <div><label class="lp-label">{{ $urlSourceLabel }}</label>
-                <select wire:model.live="urlsource" class="lp-input"><option value="">Any</option>@foreach ($urlSources as $us)<option value="{{ $us }}">{{ $us }}</option>@endforeach<option value="none">No leadsource tag</option></select></div>
-            <div><label class="lp-label">{{ $h['quality'] }}</label>
-                <select wire:model.live="quality" class="lp-input"><option value="">Any</option>@foreach ($dropdowns['quality'] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach<option value="none">Blank</option></select></div>
-            <div><label class="lp-label">{{ $h['sql_status'] }}</label>
-                <select wire:model.live="sql" class="lp-input"><option value="">Any</option>@foreach ($dropdowns['sql_status'] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
-            <div><label class="lp-label">{{ $h['converted'] }}</label>
-                <select wire:model.live="converted" class="lp-input"><option value="">Any</option>@foreach ($dropdowns['converted'] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+            <div><label class="lp-label" for="ld-urlsource" title="{{ $urlSourceLabel }}">{{ $urlSourceLabel }}</label>
+                <select id="ld-urlsource" wire:model.live="urlsource" class="lp-input"><option value="">Any</option>@foreach ($urlSources as $us)<option value="{{ $us }}">{{ $us }}</option>@endforeach<option value="none">No leadsource tag</option></select></div>
+            <div><label class="lp-label" for="ld-quality" title="{{ $h['quality'] }}">{{ $h['quality'] }}</label>
+                <select id="ld-quality" wire:model.live="quality" class="lp-input"><option value="">Any</option>@foreach ($dropdowns['quality'] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach<option value="none">Blank</option></select></div>
+            <div><label class="lp-label" for="ld-sql">{{ $h['sql_status'] }}</label>
+                <select id="ld-sql" wire:model.live="sql" class="lp-input"><option value="">Any</option>@foreach ($dropdowns['sql_status'] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+            <div><label class="lp-label" for="ld-converted" title="{{ $h['converted'] }}">{{ $short($h['converted']) }}</label>
+                <select id="ld-converted" wire:model.live="converted" class="lp-input"><option value="">Any</option>@foreach ($dropdowns['converted'] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
             @if ($me->seesAllLeads())
-                <div><label class="lp-label">{{ $h['assigned_to'] }}</label>
-                    <select wire:model.live="assigned" class="lp-input"><option value="">Anyone</option><option value="me">Me</option><option value="none">Not assigned</option>@foreach ($team as $member)<option value="{{ $member->id }}">{{ $member->name }}</option>@endforeach</select></div>
+                <div><label class="lp-label" for="ld-assigned" title="{{ $h['assigned_to'] }}">{{ $short($h['assigned_to']) }}</label>
+                    <select id="ld-assigned" wire:model.live="assigned" class="lp-input"><option value="">Anyone</option><option value="me">Me</option><option value="none">Not assigned</option>@foreach ($team as $member)<option value="{{ $member->id }}">{{ $member->name }}</option>@endforeach</select></div>
             @endif
         </div>
 
         @if ($showFilters)
-            <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-2">
+            <div class="lp-filters grid-cols-2 md:grid-cols-4 2xl:grid-cols-8">
                 <div><label class="lp-label">{{ $h['lead_source'] }}</label>
                     <select wire:model.live="source" class="lp-input"><option value="">Any</option>@foreach ($dropdowns['lead_source'] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
                 <div><label class="lp-label">{{ $h['followup_required'] }}</label>
