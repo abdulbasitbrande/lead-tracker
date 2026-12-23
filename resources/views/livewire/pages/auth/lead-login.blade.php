@@ -16,17 +16,8 @@ new #[Layout('layouts.guest', ['metaDescription' => 'Admin sign-in for Lead Trac
     <div class="auth-form-panel w-full lg:w-[45%] flex flex-col justify-center px-8 sm:px-16 lg:px-24 bg-white relative z-10 shadow-xl border-r border-[#E8EAED]">
         <div class="max-w-md w-full mx-auto space-y-8">
             <div>
-                <div class="flex items-center gap-3">
-                    {{-- HUMYN mark: the violet and sun circles of the panel on the right (humyn-orb-violet / humyn-orb-sun) --}}
-                    <div class="relative w-11 h-11 flex-shrink-0" role="img" aria-label="HUMYN">
-                        <span class="absolute rounded-full" style="width: 34px; height: 34px; right: 0; bottom: 0; background: radial-gradient(circle at 34% 32%, #C7A8F5 0%, #8F4FE6 26%, #6A2BC4 55%, #351673 85%); box-shadow: 0 0 18px 2px rgba(120, 53, 213, 0.45);"></span>
-                        <span class="absolute rounded-full" style="width: 22px; height: 22px; left: 0; top: 0; background: radial-gradient(circle at 40% 32%, #FFF1CF 0%, #FFE6A7 18%, #FF9A5C 52%, #C9502E 90%); box-shadow: 0 0 12px rgba(255, 122, 74, 0.35); mix-blend-mode: screen; opacity: 0.92;"></span>
-                    </div>
-                    <span class="flex flex-col leading-tight">
-                        <span class="font-black text-xl tracking-tight text-[#1A1D23]">USEO Lead Tracker</span>
-                        <span class="mt-0.5 font-medium text-[11px] text-[#9CA3AF]">(Powered by HUMYN)</span>
-                    </span>
-                </div>
+                <x-useo-logo class="block w-full max-w-[290px] h-auto text-[#1A1D23]" />
+                <p class="mt-2.5 font-medium text-[11px] text-[#9CA3AF]">Powered by HUMYN</p>
                 <p class="mt-8 text-[11px] font-semibold text-[#6B7280] uppercase tracking-[0.06em]">Admin sign-in</p>
                 <h2 class="mt-1 text-2xl font-black text-[#1A1D23] tracking-tight">
                     Welcome back

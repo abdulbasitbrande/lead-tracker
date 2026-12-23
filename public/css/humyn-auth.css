@@ -292,3 +292,22 @@ body.humyn-auth .workspace-card:has(.workspace-card-input:checked) { border-colo
 body.humyn-auth .workspace-card.is-selected .workspace-card-check,
 body.humyn-auth .workspace-card:has(.workspace-card-input:checked) .workspace-card-check { background: var(--lilac) !important; border-color: var(--lilac) !important; color: var(--ink) !important; }
 body.humyn-auth .workspace-card:has(.workspace-card-input:focus-visible) { outline: 2px solid var(--lilac) !important; outline-offset: 3px; }
+
+/* Phones: fields and the button sized for thumbs, text large enough that iOS does not zoom in on focus, and the
+   page clear of the notch and home bar (the status bar is translucent over it: layouts/guest) */
+@media (max-width: 767px) {
+    body.humyn-auth .auth-form-panel {
+        padding: calc(24px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)) !important;
+    }
+    body.humyn-auth .auth-form-panel :is(input[type='text'], input[type='email'], input[type='password']) {
+        min-height: 50px;
+        font-size: 16px !important;
+    }
+    body.humyn-auth .auth-form-panel button[type='submit'] {
+        min-height: 52px;
+        font-size: 16px !important;
+    }
+    body.humyn-auth .auth-form-panel button[type='submit']:active {
+        transform: scale(0.98);
+    }
+}

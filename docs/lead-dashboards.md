@@ -301,6 +301,18 @@ Import accepts the Leads Tracking Sheet (.xlsx) or CSV. Columns are matched by h
 
 Export (.xlsx or CSV, with the list's current filters) has the sheet's 17 columns in the sheet's order and headings, then pipeline status, deal value, UTM tags, click IDs, landing page, referrer and received time. An export can be imported back.
 
+### On a phone
+
+Under 1024px wide the sidebar gives way to a bar of tabs along the bottom (`resources/views/components/app-tabbar.blade.php`): Overview, Leads, Tasks and Reports for a client, with Activity, Team, Account and Log out under **More**, which slides up as a sheet (drag it down, tap outside or press Escape to close). The team gets Dashboards, Users and Activity, with the rest under More. Styles are under "Phone app shell" in `resources/css/app.css`.
+
+Under 768px:
+
+- **Leads** is a list in place of the tracking sheet. A tap opens the lead in a sheet with the tracking sheet's fields; each saves when it changes, through the same `saveCell` call as a cell. Call, WhatsApp and Email buttons use the lead's phone and email. Add lead floats above the tabs. Ticking leads for bulk changes stays on the sheet (tablets and computers).
+- Filter rows (`.lp-filters`) and the quick views become strips of chips that scroll sideways; From and To show only with Custom dates.
+- A table with class `app-cards` shows each row as a card: the first cell is its title, the last its actions, and the cells between carry their column name in `data-label`. The team's dashboard and user lists use it; other team tables still scroll sideways.
+
+**Add to Home Screen** (Share → Add to Home Screen on an iPhone, the browser menu → Install app on Android) puts the USEO icon on the phone and opens Lead Tracker without the browser's bars. Each client dashboard has its own manifest (`/lead-dashboard/{slug}/app.webmanifest`, `App\Http\Controllers\AppManifestController`), so a client's app opens their dashboard; the team's is `/app.webmanifest`. The pages keep clear of the notch and the home bar (`viewport-fit=cover`, `layouts/partials/app-meta.blade.php`). There is no service worker: the app needs a connection, like the site.
+
 ## Code
 
 | Part | Where |

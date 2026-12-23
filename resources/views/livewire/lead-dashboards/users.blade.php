@@ -229,7 +229,8 @@ new #[Layout('layouts.admin')] class extends Component {
 
     <div class="glass-card overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            {{-- app-cards: on phones each row is a card, its cells labelled by data-label (resources/css/app.css) --}}
+            <table class="app-cards w-full text-sm">
                 <thead>
                     <tr class="border-b border-[var(--glass-border)] text-left">
                         @foreach (['Name', 'Role', 'Clients', ''] as $h)
@@ -245,10 +246,10 @@ new #[Layout('layouts.admin')] class extends Component {
                                 <p class="font-semibold text-gray-900">{{ $person->name }} @if ($person->id === auth()->id())<span class="text-xs font-normal text-[var(--text-muted)]">(you)</span>@endif</p>
                                 <p class="text-xs text-[var(--text-muted)] mt-0.5">{{ $person->email }}{{ \App\Services\LeadDashboard\LeadDashboardAccess::only($person) ? '' : ' · also a super admin' }}</p>
                             </td>
-                            <td class="px-5 py-4">
+                            <td data-label="Role" class="px-5 py-4">
                                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border {{ $isAdminRole ? 'bg-violet-50 text-violet-700 border-violet-200' : 'bg-gray-50 text-gray-700 border-gray-200' }}">{{ $isAdminRole ? 'Admin' : 'Member' }}</span>
                             </td>
-                            <td class="px-5 py-4 text-[var(--text-secondary)]">
+                            <td data-label="Clients" data-span="2" class="px-5 py-4 text-[var(--text-secondary)]">
                                 @if ($isAdminRole)
                                     All clients
                                 @else

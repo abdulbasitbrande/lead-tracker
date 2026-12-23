@@ -1,5 +1,6 @@
 {{-- The team's shell (/lead-dashboards): the same look as the client dashboard shell (layouts/lead-portal) and HUMYN theme
-     (public/css/crm-themes.css), with the team's pages. On phones the sidebar opens as a drawer. --}}
+     (public/css/crm-themes.css), with the team's pages. Under 1024px the sidebar gives way to a bar of tabs along the bottom
+     (x-app-tabbar), as in a phone app. --}}
 @php
     $teamUser = auth('web')->user();
     $teamAdmin = \App\Services\LeadDashboard\LeadDashboardAccess::seesAll($teamUser);
@@ -17,7 +18,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="marketing-theme" data-theme="humyn">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.app-meta')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ isset($title) ? $title . ' · ' : '' }}USEO Lead Tracker</title>
@@ -37,35 +38,32 @@
 
     <style>
         [x-cloak] { display: none !important; }
-        /* On phones the sidebar slides in */
-        @media (max-width: 1023px) { #app-sidebar.lp-open { display: block !important; z-index: 70; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); } }
     </style>
     @include('layouts.partials.keep-session-fresh')
     @include('layouts.partials.idle-logout')
 </head>
 
-<body class="font-[Inter] antialiased text-gray-900 bg-white" x-data="{ nav: false }" @keydown.escape.window="nav = false">
+<body class="font-[Inter] antialiased text-gray-900 bg-white" x-data="{ more: false }" :class="{ 'app-lock': more }" @keydown.escape.window="more = false">
     <div id="app-shell" class="min-h-screen flex bg-white">
-        <div id="app-sidebar" :class="{ 'lp-open': nav }" class="hidden lg:block w-[220px] h-screen fixed left-0 top-0 border-r border-[#E8EAED] bg-white z-50 overflow-y-auto custom-scrollbar">
-            <div class="h-[56px] px-4 flex items-center justify-between border-b border-[#E8EAED]">
-                <a href="{{ route('lead-dashboards.index') }}" wire:navigate class="min-w-0">
-                    <span class="block leading-tight">
-                        <span class="block text-[19px] font-extrabold tracking-tight text-[#1A1D23] truncate">USEO Lead Tracker</span>
-                        <span class="block text-[12px] font-medium text-[#1A1D23] opacity-60 mt-0.5">Powered by Humyn</span>
+        <div id="app-sidebar" class="hidden lg:block w-[220px] h-screen fixed left-0 top-0 border-r border-[#E8EAED] bg-white z-50 overflow-y-auto custom-scrollbar">
+            <div class="h-[56px] px-3 flex items-center justify-between border-b border-[#E8EAED]">
+                <a href="{{ route('lead-dashboards.index') }}" wire:navigate class="sidebar-brand min-w-0 flex items-center" aria-label="USEO Lead Tracker, powered by Humyn">
+                    {{-- Sizes are in resources/css/app.css (.sidebar-brand): the sidebar's menu-link rules are !important --}}
+                    <x-useo-logo part="mark" class="flex-shrink-0" aria-hidden="true" />
+                    <span class="block min-w-0">
+                        <x-useo-logo part="compact" class="block" aria-hidden="true" />
+                        <span class="block text-[11px] leading-none font-medium opacity-60 mt-1.5 whitespace-nowrap">Powered by Humyn</span>
                     </span>
                 </a>
-                <button type="button" @click="nav = false" class="lg:hidden text-[#9CA3AF] hover:text-white p-1" aria-label="Close menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
             </div>
             <div class="px-3 py-4">
                 <aside class="flex-shrink-0">
-                    <div class="pt-6">
+                    <div class="sidebar-first-group">
                         <h5 class="text-[11px] font-black text-[#2A3547] uppercase tracking-[0.15em] mb-4 px-3 opacity-50">Lead Tracker</h5>
                         <ul class="space-y-1">
                             @foreach ($menu as [$route, $label, $active, $icon])
                                 <li>
-                                    <a href="{{ route($route) }}" wire:navigate @click="nav = false"
+                                    <a href="{{ route($route) }}" wire:navigate
                                         class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {{ $active ? 'sidebar-link-active' : 'text-[#5A6A85] hover:bg-blue-50/50 hover:text-[var(--accent-color)]' }}">
                                         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icon }}"></path>
@@ -79,14 +77,10 @@
                 </aside>
             </div>
         </div>
-        <div x-show="nav" x-cloak x-transition.opacity @click="nav = false" class="fixed inset-0 bg-black/40 z-[65] lg:hidden"></div>
-
-        <div class="flex-1 min-w-0 flex flex-col lg:pl-[220px] min-h-screen">
+        <div id="app-body" class="flex-1 min-w-0 flex flex-col lg:pl-[220px] min-h-screen">
             <header id="app-topbar" class="sticky top-0 z-[60] h-[56px] bg-white border-b border-[#E8EAED] flex items-center justify-between gap-3 px-4 sm:px-8">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" @click="nav = true" class="lg:hidden w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-gray-50" aria-label="Open menu">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                    </button>
+                    <a href="{{ route('lead-dashboards.index') }}" wire:navigate class="app-topbar-mark lg:hidden" aria-label="USEO Lead Tracker: dashboards"><x-useo-logo part="mark" aria-hidden="true" /></a>
                     <p class="text-base font-bold text-[#1A1D23] truncate">{{ $teamUser?->organization?->name }}</p>
                 </div>
 
@@ -141,6 +135,19 @@
             </main>
         </div>
     </div>
+
+    @if ($teamUser)
+        @php
+            // The bar takes the first three pages; the rest and the account go under More (a member has two pages: no More)
+            $pages = [
+                ...array_map(fn (array $l) => [route($l[0]), $l[1] === 'Lead Dashboards' ? 'Dashboards' : $l[1], $l[2], $l[3], null], $menu),
+                [route('profile'), 'Account', request()->routeIs('profile'), 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z', null],
+            ];
+            $bar = count($pages) > 4 ? 3 : count($pages);
+        @endphp
+        <x-app-tabbar :tabs="array_slice($pages, 0, $bar)" :more="array_slice($pages, $bar)" :name="$teamUser->name" :detail="$teamUser->email"
+            :initials="$teamUser->initials()" :photo="$teamUser->avatarUrl()" :logout="route('logout')" />
+    @endif
 
     @livewireScripts
 

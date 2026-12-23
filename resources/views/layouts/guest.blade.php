@@ -4,7 +4,8 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- The sign-in pages are dark: so is the phone's status bar above them --}}
+    @include('layouts.partials.app-meta', ['themeColor' => '#13111C', 'statusBar' => 'black-translucent'])
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
 

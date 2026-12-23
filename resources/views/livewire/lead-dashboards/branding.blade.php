@@ -128,7 +128,7 @@ new #[Layout('layouts.admin')] class extends Component {
                         @if ($savedLogo)
                             <img src="{{ $savedLogo }}" alt="Current logo" class="max-h-16 max-w-[80%] object-contain">
                         @else
-                            <span class="text-xs text-[var(--text-muted)]">No logo uploaded; the name is shown</span>
+                            <span class="text-xs text-[var(--text-muted)]">No logo uploaded; the USEO Lead Tracker logo is shown</span>
                         @endif
                     </div>
                     <input id="brand-logo" wire:model="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="{{ $file }}">

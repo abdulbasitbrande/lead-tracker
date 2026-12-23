@@ -1256,8 +1256,8 @@ class LeadDashboardTest extends TestCase
             ->assertSee('Reports')->assertSee('compared with')
             ->assertSeeInOrder(['What stands out', 'Leads', 'Leads over time', 'From lead to customer', 'Where the leads stand', 'By Lead Source (URL)', 'Sales team', 'When landing page leads arrive', 'Follow-ups'])
             ->assertSee('Google-Ads converts best');
-        // Reports is no longer in the menu or on the Overview (its page still opens from older links)
-        $this->get(route('lead-portal.home', $dashboard->slug))->assertDontSee(route('lead-portal.reports', $dashboard->slug));
+        // Reports is back in the menu (and the phone's tab bar), so every page links to it
+        $this->get(route('lead-portal.home', $dashboard->slug))->assertSee(route('lead-portal.reports', $dashboard->slug));
 
         Volt::test('lead-portal.reports', ['slug' => $dashboard->slug])
             ->assertSet('range', '7')->assertSet('from', today()->subDays(6)->toDateString())
@@ -1416,7 +1416,7 @@ class LeadDashboardTest extends TestCase
         $this->lead($dashboard, ['name' => 'Fresh Form', 'origin' => 'form', 'first_viewed_at' => null]);
         $this->actingAs($login, 'lead_dashboard');
 
-        // The menu: Overview, All Leads (with the new leads count), Activity; no Reports, New Leads or Follow-ups Due
+        // The menu: Overview, All Leads (with the new leads count), Tasks, Reports, Activity; no New Leads or Follow-ups Due
         $page = $this->get(route('lead-portal.home', $dashboard->slug))->assertOk()
             ->assertSee('Date range')->assertSee('Custom dates')->assertSee('Export')->assertSee('Word (.docx)')
             ->assertDontSee('New Leads')->assertDontSee('Follow-ups Due');
