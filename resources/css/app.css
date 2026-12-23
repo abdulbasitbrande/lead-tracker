@@ -389,21 +389,33 @@ a, button, input, select, textarea, .task-card, .sidebar-link, [role="button"] {
 	color: #1A1D23 !important;
 }
 
-/* The logo in the brand link (x-useo-logo) is not a menu icon: it keeps its own size, and its wordmark the
-   colour of the text around it */
-#app-sidebar a svg.useo-mark {
-	width: 32px !important;
-	height: 32px !important;
+/* The brand link at the top of the sidebar is not a menu link, and its logo (x-useo-logo) not a menu icon. Its left
+   padding keeps the logo in line with the menu icons below. 28 + 8 + 147px is the room a 220px sidebar leaves. */
+#app-sidebar a.sidebar-brand {
+	height: auto !important;
+	margin: 0 !important;
+	padding: 0 0 0 12px !important;
+	gap: 8px;
 }
 
-#app-sidebar a svg.useo-wordmark {
-	width: 136px !important;
+#app-sidebar a.sidebar-brand svg.useo-mark {
+	width: 28px !important;
+	height: 28px !important;
+}
+
+#app-sidebar a.sidebar-brand svg.useo-compact {
+	width: 147px !important;
 	max-width: 100%;
 	height: auto !important;
 }
 
-#app-sidebar a svg.useo-wordmark, #app-sidebar a:hover svg.useo-wordmark {
+#app-sidebar a.sidebar-brand svg.useo-compact, #app-sidebar a.sidebar-brand:hover svg.useo-compact {
 	color: inherit !important;
+}
+
+/* The first menu heading sits close under the logo: its own top margin (below) is for the gaps between groups */
+#app-sidebar .sidebar-first-group > :is(h3, h5) {
+	margin-top: 4px !important;
 }
 
 #app-sidebar h3, #app-sidebar h5, .azra-sidebar .sidebar-header {

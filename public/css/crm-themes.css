@@ -216,7 +216,7 @@ html[data-theme="humyn"] #app-sidebar a:hover svg {
 }
 
 /* The logo's wordmark (x-useo-logo) stays the brand link's colour, not a menu icon's */
-html[data-theme="humyn"] #app-sidebar a svg.useo-wordmark {
+html[data-theme="humyn"] #app-sidebar a svg:is(.useo-wordmark, .useo-compact) {
     color: inherit !important;
 }
 

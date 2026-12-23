@@ -47,11 +47,12 @@
 <body class="font-[Inter] antialiased text-gray-900 bg-white" x-data="{ nav: false }" @keydown.escape.window="nav = false">
     <div id="app-shell" class="min-h-screen flex bg-white">
         <div id="app-sidebar" :class="{ 'lp-open': nav }" class="hidden lg:block w-[220px] h-screen fixed left-0 top-0 border-r border-[#E8EAED] bg-white z-50 overflow-y-auto custom-scrollbar">
-            <div class="h-[56px] px-4 flex items-center justify-between border-b border-[#E8EAED]">
-                <a href="{{ route('lead-dashboards.index') }}" wire:navigate class="min-w-0 flex items-center gap-2.5" aria-label="USEO Lead Tracker, powered by Humyn">
-                    <x-useo-logo part="mark" class="w-8 h-8 flex-shrink-0" aria-hidden="true" />
+            <div class="h-[56px] px-3 flex items-center justify-between border-b border-[#E8EAED]">
+                <a href="{{ route('lead-dashboards.index') }}" wire:navigate class="sidebar-brand min-w-0 flex items-center" aria-label="USEO Lead Tracker, powered by Humyn">
+                    {{-- Sizes are in resources/css/app.css (.sidebar-brand): the sidebar's menu-link rules are !important --}}
+                    <x-useo-logo part="mark" class="flex-shrink-0" aria-hidden="true" />
                     <span class="block min-w-0">
-                        <x-useo-logo part="wordmark" class="block w-[136px] max-w-full h-auto" aria-hidden="true" />
+                        <x-useo-logo part="compact" class="block" aria-hidden="true" />
                         <span class="block text-[11px] leading-none font-medium opacity-60 mt-1.5 whitespace-nowrap">Powered by Humyn</span>
                     </span>
                 </a>
@@ -61,7 +62,7 @@
             </div>
             <div class="px-3 py-4">
                 <aside class="flex-shrink-0">
-                    <div class="pt-6">
+                    <div class="sidebar-first-group">
                         <h5 class="text-[11px] font-black text-[#2A3547] uppercase tracking-[0.15em] mb-4 px-3 opacity-50">Lead Tracker</h5>
                         <ul class="space-y-1">
                             @foreach ($menu as [$route, $label, $active, $icon])
